@@ -1,0 +1,19 @@
+{
+  "provider": "manual",
+  "baseUrl": "",
+  "model": "",
+  "apiKeyEnv": "",
+  "defaultApp": "",
+  "pollMinutes": 5,
+  "port": 7860,
+  "cdpPort": 9222,
+  "maxRetries": 3,
+  "maxTurnsPerChat": 8,
+  "contextMaxChars": 24000,
+  "requireApproval": false,
+  "autoCopyTriggerPrompt": false,
+  "desktopNotify": true,
+  "cycleMode": "manual",
+  "autoCycleIntervalSec": 0,
+  "maxTurnsPerRun": 8
+}

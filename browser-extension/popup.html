@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #0e131d; --panel: #151c2b; --panel2: #1c2536; --border: #2a3550; --border2: #3a4868;
+    --text: #e8edf7; --muted: #8fa0bf; --accent: #4f8ef7; --accent2: #35c99b;
+    --warn: #f0b34e; --danger: #f26d6d; --purple: #b07ef7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 340px; background: var(--bg); color: var(--text); font: 13px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 8px; padding: 11px 14px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  header h1 { font-size: 14px; margin: 0; flex: 1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; }
+  .dot.ok { background: var(--accent2); box-shadow: 0 0 6px rgba(53,201,155,.7); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--danger); }
+  main { padding: 12px 14px 14px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .card h3 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .7px; color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  select, button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--border2); border-radius: 7px; padding: 6px 9px; outline: none; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.danger { border-color: rgba(242,109,109,.5); color: var(--danger); background: transparent; }
+  button.small { padding: 3px 9px; font-size: 11.5px; }
+  .muted { color: var(--muted); font-size: 11.5px; }
+  .hb-line { display: flex; align-items: center; gap: 8px; }
+  .hb-text { flex: 1; min-width: 0; }
+  .hb-status { font-weight: 600; }
+  .hb-detail { color: var(--muted); font-size: 11px; word-break: break-all; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+  .switch { position: relative; width: 40px; height: 21px; flex: 0 0 auto; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: var(--panel2); border: 1px solid var(--border2); border-radius: 999px; transition: .18s; cursor: pointer; }
+  .slider::before { content: ""; position: absolute; width: 13px; height: 13px; left: 3px; top: 3px; border-radius: 50%; background: var(--muted); transition: .18s; }
+  input:checked + .slider { background: rgba(53,201,155,.25); border-color: var(--accent2); }
+  input:checked + .slider::before { transform: translateX(19px); background: var(--accent2); }
+  .binding { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+  .binding .meta { flex: 1; min-width: 0; }
+  .role-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+  .role-Architect { background: #14273a; color: var(--accent); }
+  .role-Reviewer { background: #2a1f3d; color: var(--purple); }
+  .role-Debugger { background: #3a2f12; color: var(--warn); }
+  .site { color: var(--muted); font-size: 11px; word-break: break-all; }
+  .empty { color: var(--muted); font-size: 11.5px; text-align: center; padding: 8px; border: 1px dashed var(--border); border-radius: 8px; }
+  .err { color: var(--danger); font-size: 11.5px; margin-top: 6px; word-break: break-all; }
+  footer { text-align: center; color: var(--muted); font-size: 10.5px; padding: 2px 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛩️ TaskPilot Relay</h1>
+  <span class="dot" id="hbDot"></span>
+</header>
+<main>
+  <div class="card">
+    <h3>Connection</h3>
+    <div class="hb-line">
+      <div class="hb-text">
+        <div class="hb-status" id="hbStatus">…</div>
+        <div class="hb-detail" id="hbDetail">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toggle-row">
+      <div>
+        <b>Auto-Relay</b>
+        <div class="muted">polls the local server every 2s</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoRelay">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Bind current tab</h3>
+    <div class="row">
+      <select id="roleSelect">
+        <option value="Architect">Architect</option>
+        <option value="Reviewer">Reviewer</option>
+        <option value="Debugger">Debugger</option>
+      </select>
+      <button class="primary small" id="btnBind">Bind tab</button>
+    </div>
+    <div class="err" id="bindError" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <h3>Bound tabs</h3>
+    <div id="bindingList"></div>
+  </div>
+
+  <footer>localhost :7860 · no keys · zero paid APIs</footer>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

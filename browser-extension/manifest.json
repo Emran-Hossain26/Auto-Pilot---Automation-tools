@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "TaskPilot Browser Relay",
+  "version": "2.0.0",
+  "description": "Bridges any browser tab (ChatGPT / Gemini / Claude / Google AI Studio / Z.ai / any site) to the local TaskPilot relay and desktop apps.",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "storage",
+    "scripting",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TaskPilot Browser Relay"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://claude.ai/*",
+        "https://chat.z.ai/*",
+        "https://aistudio.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:7860/*",
+    "<all_urls>"
+  ]
+}

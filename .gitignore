@@ -1,0 +1,24 @@
+# ---- secrets — never commit ----
+.env
+
+# ---- local, per-machine state (created automatically on first run) ----
+data/
+config.json
+apps.json
+.taskpilot/
+*.log
+
+# ---- personal test / demo workspaces ----
+test app/
+demo-project/
+
+# ---- tooling ----
+node_modules/
+__pycache__/
+*.pyc
+.claude/
+
+# ---- OS clutter ----
+Thumbs.db
+desktop.ini
+.DS_Store

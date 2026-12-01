@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskPilot Control Center</title>
+<script>
+  // apply the saved theme before first paint (no dark→light flash)
+  (function () {
+    var pref = 'system';
+    try { pref = localStorage.getItem('tp-theme') || 'system'; } catch (e) {}
+    var qp = new URLSearchParams(location.search).get('theme');
+    if (qp === 'light' || qp === 'dark') pref = qp; // ?theme=light|dark (links, screenshots)
+    var dark = pref === 'dark' || (pref === 'system' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080c;
+    --surface: rgba(255, 255, 255, .035);
+    --surface-2: rgba(255, 255, 255, .055);
+    --surface-3: rgba(255, 255, 255, .08);
+    --line: rgba(255, 255, 255, .075);
+    --line-2: rgba(255, 255, 255, .12);
+    --hi: inset 0 1px 0 rgba(255, 255, 255, .055);
+    --text: #eceef3;
+    --text-2: #b4b8c5;
+    --muted: #868b9b;
+    --faint: #5a5f6e;
+    --accent: #7c8cff;
+    --accent-strong: #6a7bff;
+    --accent-soft: rgba(124, 140, 255, .14);
+    --good: #3ecf8e; --good-soft: rgba(62, 207, 142, .12);
+    --warn: #f0b24a; --warn-soft: rgba(240, 178, 74, .12);
+    --bad: #f0626a;  --bad-soft: rgba(240, 98, 106, .12);
+    --info: #5cb8ff; --info-soft: rgba(92, 184, 255, .12);
+    --radius: 12px;
+    --blur: blur(22px) saturate(160%);
+    --font: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --side: 236px;
+    --field: rgba(0, 0, 0, .28);
+    --item: rgba(255, 255, 255, .02);
+    --item-hover: rgba(255, 255, 255, .035);
+    --code-bg: rgba(0, 0, 0, .35);
+    --panel-solid: rgba(22, 24, 32, .82);
+    --drawer-bg: rgba(16, 18, 25, .88);
+    --toast-bg: rgba(24, 26, 34, .9);
+    --scrim: rgba(3, 4, 8, .6);
+    --menu-bg: #12141b;
+    --side-bg: rgba(255, 255, 255, .02);
+    --side-bg-mobile: rgba(10, 11, 16, .85);
+    --grid-line: rgba(255, 255, 255, .028);
+    --thumb: rgba(255, 255, 255, .09);
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px -12px rgba(0,0,0,.5);
+    --blob-1: rgba(98, 110, 255, .16); --blob-2: rgba(30, 170, 160, .09); --blob-3: rgba(150, 100, 255, .07);
+    --offline-text: #ffd3d5; --cal-text: #ffe4b5;
+    --topbar-bg: rgba(7, 8, 12, .78);
+    color-scheme: dark;
+  }
+  /* ---------- light theme ---------- */
+  :root[data-theme="light"] {
+    --bg: #f3f4f8;
+    --surface: rgba(255, 255, 255, .72);
+    --surface-2: rgba(15, 23, 42, .045);
+    --surface-3: rgba(15, 23, 42, .075);
+    --line: rgba(15, 23, 42, .085);
+    --line-2: rgba(15, 23, 42, .14);
+    --hi: inset 0 1px 0 rgba(255, 255, 255, .9);
+    --text: #0f1729;
+    --text-2: #374151;
+    --muted: #667085;
+    --faint: #98a2b3;
+    --accent: #4f5fe8;
+    --accent-strong: #5263ee;
+    --accent-soft: rgba(82, 99, 238, .10);
+    --good: #0d9668; --good-soft: rgba(13, 150, 104, .10);
+    --warn: #b26a00; --warn-soft: rgba(217, 140, 20, .12);
+    --bad: #d92d3a;  --bad-soft: rgba(217, 45, 58, .09);
+    --info: #0b7bc4; --info-soft: rgba(11, 123, 196, .10);
+    --field: #ffffff;
+    --item: rgba(255, 255, 255, .62);
+    --item-hover: rgba(255, 255, 255, .9);
+    --code-bg: #f7f8fb;
+    --panel-solid: rgba(255, 255, 255, .94);
+    --drawer-bg: rgba(250, 251, 253, .96);
+    --toast-bg: rgba(255, 255, 255, .96);
+    --scrim: rgba(15, 23, 42, .28);
+    --menu-bg: #ffffff;
+    --side-bg: rgba(255, 255, 255, .55);
+    --side-bg-mobile: rgba(255, 255, 255, .88);
+    --grid-line: rgba(15, 23, 42, .05);
+    --thumb: rgba(15, 23, 42, .16);
+    --shadow: 0 1px 2px rgba(15,23,42,.06), 0 10px 28px -14px rgba(15,23,42,.2);
+    --blob-1: rgba(98, 110, 255, .14); --blob-2: rgba(20, 184, 166, .10); --blob-3: rgba(168, 85, 247, .07);
+    --offline-text: #9f1d27; --cal-text: #7a4a00;
+    --topbar-bg: rgba(243, 244, 248, .82);
+    color-scheme: light;
+  }
+  :root[data-theme="light"] button.primary { color: #fff; }
+  :root[data-theme="light"] .brand .mark { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4px 12px -4px rgba(82, 99, 238, .5); }
+  /* theme transition — only while switching, so normal interaction stays snappy */
+  :root.theme-anim *, :root.theme-anim *::before { transition: background-color .25s, border-color .25s, color .25s, box-shadow .25s !important; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--text); font: 13.5px/1.55 var(--font); letter-spacing: -.005em;
+    background: var(--bg); -webkit-font-smoothing: antialiased;
+  }
+  /* background: two soft color fields + a faint engineering grid, fading out at the edges */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(720px 520px at 8% 0%, var(--blob-1), transparent 70%),
+      radial-gradient(640px 520px at 100% 100%, var(--blob-2), transparent 70%),
+      radial-gradient(520px 380px at 70% 10%, var(--blob-3), transparent 70%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+  }
+  ::selection { background: rgba(124, 140, 255, .35); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--thumb); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,.16); }
+  code { font: 12px var(--mono); background: var(--surface-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; color: var(--text-2); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  b { font-weight: 600; }
+  .i { width: 16px; height: 16px; flex: 0 0 auto; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 14px; height: 14px; }
+  .i.fill { fill: currentColor; stroke: none; }
+
+  /* ---------- glass surface ---------- */
+  .glass, .card, .sidebar, .modal, #drawer, .toast {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--hi), var(--shadow);
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  }
+
+  /* ---------- app shell ---------- */
+  .shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; border-width: 0 1px 0 0; border-radius: 0; box-shadow: none; background: var(--side-bg); padding: 16px 12px; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px; }
+  .brand .mark { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #7c8cff, #5b5fe6); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 14px -4px rgba(108, 120, 255, .6); }
+  .brand .mark .i { width: 17px; height: 17px; stroke-width: 2; }
+  .brand .name { font-weight: 600; font-size: 14px; line-height: 1.2; }
+  .brand .name small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  nav .sect { font-size: 11px; color: var(--faint); font-weight: 500; padding: 10px 10px 4px; }
+  nav button { justify-content: flex-start; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-weight: 500; border-radius: 8px; box-shadow: none; }
+  nav button:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
+  nav button.active { background: var(--surface-3); color: var(--text); border-color: var(--line); box-shadow: var(--hi); }
+  nav button.active .i { color: var(--accent); }
+  nav .badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; }
+  .sys { margin-top: auto; border-top: 1px solid var(--line); padding: 12px 4px 0; display: flex; flex-direction: column; gap: 2px; }
+  .sys .sect { font-size: 11px; color: var(--faint); font-weight: 500; padding: 0 6px 6px; }
+  .pill { display: flex; align-items: center; gap: 9px; padding: 5px 6px; border-radius: 6px; font-size: 12.5px; color: var(--muted); cursor: default; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: 0 0 auto; }
+  .pill.ok { color: var(--text-2); } .pill.ok .dot { background: var(--good); }
+  .pill.warn { color: var(--warn); } .pill.warn .dot { background: var(--warn); }
+  .pill.bad { color: var(--bad); } .pill.bad .dot { background: var(--bad); }
+  .pill.busy { color: var(--text); } .pill.busy .dot { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); animation: blink 1.2s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  .theme { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 2px; }
+  .theme .sect { padding: 0; }
+  .theme .seg { padding: 2px; border-radius: 8px; }
+  .theme .seg button { height: 24px; width: 30px; padding: 0; border-radius: 6px; }
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 18px 28px 14px; background: var(--topbar-bg); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); border-bottom: 1px solid var(--line); }
+  .topbar h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+  .topbar .sub { color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .spacer { flex: 1; }
+  .hactions { display: flex; gap: 8px; align-items: center; }
+  .banners { padding: 12px 28px 0; display: flex; flex-direction: column; gap: 8px; }
+  .lockbar { display: none; align-items: center; gap: 10px; padding: 10px 14px; font-size: 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+  .lockbar.show { display: flex; }
+  .lockbar.lock { border-color: rgba(124,140,255,.35); background: rgba(124,140,255,.08); }
+  .lockbar.offline { border-color: rgba(240,98,106,.35); background: var(--bad-soft); color: var(--offline-text); }
+  .lockbar.cal { border-color: rgba(240,178,74,.35); background: var(--warn-soft); color: var(--cal-text); }
+  main { padding: 6px 28px 48px; max-width: 1360px; width: 100%; }
+  section.panel { display: none; }
+  section.panel.active { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } }
+
+  /* ---------- controls ---------- */
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font: 500 13px var(--font); cursor: pointer; white-space: nowrap; box-shadow: var(--hi); transition: background .12s, border-color .12s, color .12s, opacity .12s; }
+  button:hover { background: var(--surface-3); border-color: rgba(255,255,255,.18); }
+  button:active { transform: translateY(.5px); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent-strong); border-color: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1px 2px rgba(0,0,0,.4); }
+  button.primary:hover { background: #7787ff; }
+  button.good { color: var(--good); }
+  button.warnbtn { color: var(--warn); }
+  button.danger { color: var(--bad); }
+  button.danger:hover { background: var(--bad-soft); border-color: rgba(240,98,106,.3); }
+  button.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+  button.ghost:hover { background: var(--surface-2); color: var(--text); }
+  button.small { height: 28px; padding: 0 10px; font-size: 12.5px; border-radius: 7px; }
+  button.icon { height: 28px; width: 28px; padding: 0; border-radius: 7px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.is-busy { cursor: progress; }
+  .spin { width: 13px; height: 13px; border: 1.75px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: rot .7s linear infinite; flex: 0 0 auto; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+
+  textarea, input, select { width: 100%; background-color: var(--field); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 11px; font: 13.5px var(--font); outline: none; transition: border-color .12s, box-shadow .12s; }
+  input, select { height: 34px; padding-top: 0; padding-bottom: 0; }
+  textarea::placeholder, input::placeholder { color: var(--faint); }
+  textarea:focus, input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,140,255,.2); }
+  textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+  select { appearance: none; -webkit-appearance: none; padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23868b9b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+  select option { background: var(--menu-bg); color: var(--text); }
+  input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--accent); margin: 0; }
+  label { display: block; font-size: 12.5px; color: var(--text-2); margin: 12px 0 5px; font-weight: 500; }
+  .check { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-2); margin: 10px 0 0; cursor: pointer; font-weight: 400; }
+  .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 150px; }
+  .row > .shrink { flex: 0 0 auto; min-width: 0; }
+  .inline-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; user-select: none; }
+  details summary:hover { color: var(--text-2); }
+
+  /* ---------- cards ---------- */
+  .grid2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
+  .card { border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; }
+  .card-h { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; min-height: 28px; }
+  .card-h h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .card-h .sub { color: var(--muted); font-size: 12.5px; }
+  .card-h .spacer { flex: 1; }
+  .hint { color: var(--muted); font-size: 13px; margin: -4px 0 12px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 26px 18px; text-align: center; border: 1px dashed var(--line-2); border-radius: 10px; line-height: 1.7; }
+  .empty b { color: var(--text-2); }
+  .lbl { font-size: 11.5px; color: var(--muted); margin: 14px 0 6px; font-weight: 500; }
+  .lbl .n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-3); color: var(--text-2); font-size: 11px; margin-right: 6px; }
+
+  .seg { display: inline-flex; background: var(--field); border: 1px solid var(--line-2); border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { height: 28px; border: 1px solid transparent; background: transparent; box-shadow: none; color: var(--muted); padding: 0 12px; border-radius: 6px; }
+  .seg button:hover { background: transparent; color: var(--text); }
+  .seg button.on { background: var(--surface-3); color: var(--text); border-color: var(--line); box-shadow: var(--hi); }
+
+  /* ---------- tags & status ---------- */
+  .tag, .st, .status { display: inline-flex; align-items: center; gap: 5px; height: 21px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 500; white-space: nowrap; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+  .tag.ok, .st.done, .sc-good { background: var(--good-soft); color: var(--good); border-color: rgba(62,207,142,.2); }
+  .tag.warn, .st.queued, .sc-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(240,178,74,.2); }
+  .tag.bad, .st.failed, .sc-bad { background: var(--bad-soft); color: var(--bad); border-color: rgba(240,98,106,.2); }
+  .tag.info, .st.sending, .st.waiting-reply, .sc-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(124,140,255,.25); }
+  .tag.pur, .sc-purple { background: var(--info-soft); color: var(--info); border-color: rgba(92,184,255,.2); }
+  .st.cancelled, .sc-muted { background: var(--surface-2); color: var(--muted); }
+  .st .spin { width: 10px; height: 10px; border-width: 1.5px; }
+  .st::before, .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
+  .st.sending::before, .st.waiting-reply::before { display: none; }
+
+  /* ---------- bridge: endpoints ---------- */
+  .eps { display: flex; flex-direction: column; gap: 8px; }
+  .ep { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--item); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px 12px; align-items: center; transition: border-color .12s, background .12s; }
+  .ep:hover { border-color: var(--line-2); background: var(--item-hover); }
+  .ep .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); }
+  .ep.browser .ic { color: var(--accent); }
+  .ep.desktop .ic { color: var(--info); }
+  .ep .nm { font-weight: 600; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .ep .nm .muted { font-weight: 400; font-family: var(--mono); font-size: 11.5px; }
+  .ep .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .ep .acts { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ---------- bridge: activity feed ---------- */
+  .feed { display: flex; flex-direction: column; gap: 6px; }
+  .cmd { border: 1px solid var(--line); border-radius: 10px; background: var(--item); overflow: hidden; transition: border-color .12s; }
+  .cmd:hover { border-color: var(--line-2); }
+  .cmd.running { border-color: rgba(124,140,255,.45); background: rgba(124,140,255,.05); }
+  .cmd.failed { border-color: rgba(240,98,106,.28); }
+  .cmd-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+  .cmd-h .id { font: 500 11.5px var(--mono); color: var(--faint); }
+  .cmd-h .route { font-size: 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+  .cmd-h .route b { color: var(--text); }
+  .cmd-h .txt { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+  .cmd-b { display: none; padding: 2px 12px 12px; border-top: 1px solid var(--line); }
+  .cmd.open .cmd-b { display: block; }
+  pre.preview { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; max-height: 280px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 12px/1.6 var(--mono); color: var(--text-2); margin: 0; }
+  .logl { font: 11.5px/1.75 var(--mono); color: var(--text-2); }
+  .logl span { color: var(--faint); margin-right: 6px; }
+
+  .routes { display: flex; flex-direction: column; gap: 6px; }
+  .rt { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--item); font-size: 13px; flex-wrap: wrap; }
+  .rt .arrow { color: var(--faint); display: inline-flex; }
+  .rt.off { opacity: .5; }
+
+  /* ---------- modal ---------- */
+  .modal-bg { position: fixed; inset: 0; background: var(--scrim); display: none; z-index: 60; align-items: flex-start; justify-content: center; padding: 72px 16px; overflow-y: auto; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .modal-bg.show { display: flex; }
+  .modal { width: 600px; max-width: 100%; border-radius: 14px; padding: 22px 24px; background: var(--panel-solid); border-color: var(--line-2); animation: pop .16s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.99); } }
+  .modal h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+
+  /* ---------- coding relay ---------- */
+  .pipeline { display: flex; align-items: stretch; margin-top: 2px; }
+  .pnode { flex: 1; background: var(--item); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+  .pnode .picon { color: var(--muted); display: flex; }
+  .pnode .plabel { font-size: 12.5px; font-weight: 500; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+  .pnode .ptime { color: var(--faint); font: 11.5px var(--mono); margin-top: 2px; min-height: 16px; }
+  .pnode.done .picon, .pnode.done .ptime { color: var(--good); }
+  .pnode.active { border-color: rgba(124,140,255,.5); background: rgba(124,140,255,.07); }
+  .pnode.active .picon, .pnode.active .ptime { color: var(--accent); }
+  .pnode.error { border-color: rgba(240,98,106,.4); background: var(--bad-soft); }
+  .pnode.error .picon, .pnode.error .ptime { color: var(--bad); }
+  .pconn { width: 24px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: var(--faint); }
+  .pl-meta { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .filterbar { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ftab { height: 28px; background: transparent; border: 1px solid transparent; box-shadow: none; color: var(--muted); border-radius: 7px; padding: 0 10px; font-size: 12.5px; }
+  .ftab:hover { background: var(--surface-2); color: var(--text); }
+  .ftab.active { color: var(--text); background: var(--surface-3); border-color: var(--line); box-shadow: var(--hi); }
+  .ftab .cnt { color: var(--faint); font-weight: 500; margin-left: 2px; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: var(--faint); font-size: 11.5px; font-weight: 500; padding: 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 13px; }
+  td b { font: 500 12.5px var(--mono); }
+  tr.taskrow { cursor: pointer; transition: background .1s; }
+  tr.taskrow:hover { background: var(--item-hover); }
+  .rowactions { display: flex; gap: 4px; justify-content: flex-end; }
+  .banner { border-radius: 10px; padding: 12px 15px; margin-bottom: 14px; font-size: 13px; line-height: 1.6; border: 1px solid var(--line); background: var(--surface); }
+  .banner.question { border-color: rgba(240,178,74,.35); background: var(--warn-soft); }
+  .banner.ready { border-color: rgba(62,207,142,.35); background: var(--good-soft); }
+  .banner.error { border-color: rgba(240,98,106,.35); background: var(--bad-soft); }
+  .bubble { max-width: 86%; margin: 8px 0; padding: 10px 13px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; font-size: 13px; border: 1px solid var(--line); }
+  .bubble.user { background: var(--accent-soft); border-color: rgba(124,140,255,.25); margin-left: auto; }
+  .bubble.assistant { background: var(--item); }
+  .bubble small { color: var(--faint); display: block; margin-top: 6px; font-size: 11px; }
+  .listitem { padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: center; background: var(--item); }
+  .listitem.click { cursor: pointer; }
+  .listitem.click:hover, .listitem.selected { border-color: rgba(124,140,255,.45); }
+  .listitem .meta { min-width: 0; }
+  .listitem .url { color: var(--muted); font: 11.5px var(--mono); word-break: break-all; margin-top: 2px; }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .settings-grid .full { grid-column: 1 / -1; }
+  .result-ok { color: var(--good); font-size: 13px; margin-top: 10px; }
+  .result-err { color: var(--bad); font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
+
+  /* provider presets */
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 8px; }
+  .preset { height: auto; justify-content: flex-start; align-items: flex-start; text-align: left; gap: 10px; padding: 11px 12px; background: var(--item); border: 1px solid var(--line); border-radius: 10px; box-shadow: none; white-space: normal; }
+  .preset:hover { background: var(--item-hover); border-color: var(--line-2); }
+  .preset.on { border-color: rgba(124,140,255,.6); background: rgba(124,140,255,.08); box-shadow: 0 0 0 1px rgba(124,140,255,.35) inset; }
+  .preset .logo { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font: 600 11px var(--font); color: #fff; flex: 0 0 auto; letter-spacing: -.02em; }
+  .preset .txt { display: flex; flex-direction: column; min-width: 0; }
+  .preset b { font-size: 13px; font-weight: 600; color: var(--text); }
+  .preset span.d { color: var(--muted); font-size: 11.5px; font-weight: 400; line-height: 1.4; margin-top: 1px; }
+
+  /* ---------- drawer ---------- */
+  #drawerOverlay { position: fixed; inset: 0; background: var(--scrim); display: none; z-index: 40; backdrop-filter: blur(2px); }
+  #drawer { position: fixed; top: 0; right: -720px; width: 680px; max-width: 94vw; height: 100vh; z-index: 50; display: flex; flex-direction: column; transition: right .22s ease; border-radius: 0; border-width: 0 0 0 1px; background: var(--drawer-bg); }
+  #drawer.open { right: 0; }
+  .dhead { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .dhead h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dtabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .dtabs button { border: none; border-bottom: 2px solid transparent; background: transparent; box-shadow: none; color: var(--muted); border-radius: 0; height: 40px; padding: 0 12px; }
+  .dtabs button:hover { background: transparent; color: var(--text); }
+  .dtabs button.active { color: var(--text); border-bottom-color: var(--accent); }
+  .dpanel { display: none; padding: 16px 18px 22px; overflow-y: auto; flex: 1; }
+  .dpanel.active { display: block; }
+  .dpanel .card { background: var(--item); box-shadow: none; backdrop-filter: none; }
+  .console { background: var(--code-bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font: 11.5px/1.7 var(--mono); color: var(--text-2); height: calc(100vh - 150px); overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+  .acc-item { border: 1px solid var(--line); border-radius: 9px; margin-bottom: 8px; overflow: hidden; }
+  .acc-head { padding: 9px 12px; cursor: pointer; display: flex; gap: 8px; align-items: center; background: var(--item); font-size: 12.5px; flex-wrap: wrap; }
+  .acc-body { display: none; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .acc-item.open .acc-body { display: block; }
+  .role-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 6px; font-size: 11px; font-weight: 500; margin-left: auto; border: 1px solid var(--line); }
+  .role-architect { background: var(--accent-soft); color: var(--accent); }
+  .role-coder { background: var(--info-soft); color: var(--info); }
+  .role-relay { background: var(--warn-soft); color: var(--warn); }
+  .role-operator, .role-system { background: var(--surface-2); color: var(--muted); }
+
+  /* ---------- toasts ---------- */
+  #toasts { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 90; max-width: min(420px, calc(100vw - 40px)); }
+  .toast { display: flex; gap: 10px; align-items: flex-start; border-radius: 10px; padding: 11px 14px; font-size: 13px; background: var(--toast-bg); border-color: var(--line-2); animation: pop .16s ease; }
+  .toast::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-top: 6px; flex: 0 0 auto; }
+  .toast.err::before { background: var(--bad); }
+  .toast.info::before { background: var(--accent); }
+  .footer { color: var(--faint); font-size: 11.5px; padding: 8px 28px 24px; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1080px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .topbar .hactions { width: 100%; }
+    .sidebar { position: sticky; top: 0; z-index: 30; height: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 10px; border-width: 0 0 1px 0; background: var(--side-bg-mobile); overflow-x: auto; }
+    .brand .name small, nav .sect, .sys .sect { display: none; }
+    nav { flex-direction: row; }
+    nav button { width: auto; white-space: nowrap; }
+    nav button .lbl-t { display: none; }
+    .sys { margin: 0 0 0 auto; border: none; padding: 0; flex-direction: row; }
+    .sys .pill { font-size: 0; gap: 0; padding: 4px; }
+    .theme { padding: 0 0 0 4px; } .theme .sect { display: none; }
+    .topbar { position: static; padding: 16px 16px 10px; flex-wrap: wrap; }
+    .banners { padding: 0 16px; }
+    main { padding: 6px 16px 40px; }
+    .footer { padding: 8px 16px 24px; }
+    .settings-grid { grid-template-columns: 1fr; }
+    #drawer { width: 100vw; right: -100vw; }
+    .pipeline { flex-direction: column; } .pconn { transform: rotate(90deg); width: auto; height: 20px; }
+    th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { display: none; }
+  }
+  @media (max-width: 560px) { .row > *:not(.shrink) { min-width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<!-- icon sprite (lucide-style line icons) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bridge" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 19 12 7 20 7 4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m4 4 7.07 16.97 2.51-7.39 7.39-2.51L4 4z"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 13h.01M11 13h.01M15 13h.01M8 16h8"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark"><svg class="i"><use href="#i-bridge"/></svg></div>
+      <div class="name">TaskPilot<small>Control Center</small></div>
+    </div>
+    <nav>
+      <div class="sect">Workspace</div>
+      <button data-panel="bridge" class="active"><svg class="i"><use href="#i-bridge"/></svg><span class="lbl-t">Bridge</span><span class="badge" id="navBridgeBadge" style="display:none"></span></button>
+      <button data-panel="tasks"><svg class="i"><use href="#i-code"/></svg><span class="lbl-t">Coding relay</span><span class="badge" id="navTaskBadge" style="display:none"></span></button>
+      <button data-panel="architect"><svg class="i"><use href="#i-chat"/></svg><span class="lbl-t">Architect</span></button>
+      <button data-panel="browser"><svg class="i"><use href="#i-globe"/></svg><span class="lbl-t">Tab reader</span></button>
+      <div class="sect">Configuration</div>
+      <button data-panel="apps"><svg class="i"><use href="#i-folder"/></svg><span class="lbl-t">Apps</span></button>
+      <button data-panel="settings"><svg class="i"><use href="#i-settings"/></svg><span class="lbl-t">Settings</span></button>
+    </nav>
+    <div class="sys">
+      <div class="sect">System</div>
+      <span class="pill" id="pServer" title="Local TaskPilot server"><span class="dot"></span>Server</span>
+      <span class="pill" id="pDriver" title="Ghost driver — types into / reads from desktop apps"><span class="dot"></span>Desktop driver</span>
+      <span class="pill" id="pExt" title="Chrome extension — delivers commands to browser tabs"><span class="dot"></span>Browser extension</span>
+      <span class="pill" id="pWatcher" title="Workspace watcher (.taskpilot/STATUS.json)"><span class="dot"></span>Watcher</span>
+      <span class="pill" id="pRun" title="Bridge commands"><span class="dot"></span><span id="pRunTxt">Idle</span></span>
+      <div class="theme">
+        <span class="sect">Theme</span>
+        <div class="seg" id="themeSeg" role="radiogroup" aria-label="Theme">
+          <button data-theme-pref="system" title="Match system" aria-label="Match system"><svg class="i sm"><use href="#i-monitor"/></svg></button>
+          <button data-theme-pref="light" title="Light" aria-label="Light"><svg class="i sm"><use href="#i-sun"/></svg></button>
+          <button data-theme-pref="dark" title="Dark" aria-label="Dark"><svg class="i sm"><use href="#i-moon"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <div class="topbar">
+      <div><h1 id="pageTitle">Bridge</h1><div class="sub" id="pageSub">Send commands between browser tabs and desktop apps</div></div>
+      <span class="spacer"></span>
+      <div class="hactions">
+        <button class="small" id="btnPause" title="Pause / resume every automatic action"><svg class="i sm"><use href="#i-pause"/></svg>Pause all</button>
+        <button class="small danger" id="btnStop" title="Abort what the desktop driver is doing right now (same as Esc)"><svg class="i sm"><use href="#i-stop"/></svg>Stop driver</button>
+      </div>
+    </div>
+    <div class="banners">
+      <div class="lockbar offline" id="offlineBar"><svg class="i"><use href="#i-alert"/></svg><span><b>Server offline.</b> Start it with <code>node server.mjs</code> — actions are disabled until it is back.</span></div>
+      <div class="lockbar cal" id="calBar"><svg class="i"><use href="#i-target"/></svg><span id="calTxt"></span><span class="spacer"></span><button class="small" id="btnCalCancel">Cancel</button></div>
+      <div class="lockbar lock" id="lockBar"><span class="spin"></span><span id="lockTxt"></span><span class="spacer"></span><span class="muted">Keep hands off the mouse · Esc stops</span></div>
+    </div>
+
+<main>
+  <!-- ================= BRIDGE ================= -->
+  <section class="panel active" id="panel-bridge">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <div class="card-h"><h3>Send a command</h3></div>
+          <div class="row" style="margin-top:-8px">
+            <div><label>Target</label><select id="cmdTo"></select></div>
+            <div><label>Forward the reply to <span class="muted">· optional</span></label><select id="cmdFwd"></select></div>
+          </div>
+          <div id="cmdModeWrap" style="display:none">
+            <label>Mode</label>
+            <div class="seg" id="cmdMode"><button data-m="type" class="on"><svg class="i sm"><use href="#i-keyboard"/></svg>Type a command</button><button data-m="read"><svg class="i sm"><use href="#i-clipboard"/></svg>Capture its text</button></div>
+          </div>
+          <div id="cmdTextWrap">
+            <label>Message</label>
+            <textarea id="cmdText" placeholder="What should the target do?"></textarea>
+          </div>
+          <div class="inline-actions">
+            <button class="primary" id="btnSend"><svg class="i sm"><use href="#i-send"/></svg>Send</button>
+            <span class="muted" id="cmdHint"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Endpoints</h3><span class="spacer"></span><button class="small" id="btnAddEp"><svg class="i sm"><use href="#i-plus"/></svg>Add endpoint</button></div>
+          <div class="eps" id="epList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Routes</h3><span class="sub">Forward one endpoint's reply to another</span><span class="spacer"></span><button class="small" id="btnAddRoute"><svg class="i sm"><use href="#i-plus"/></svg>Add route</button></div>
+          <div class="routes" id="routeList"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-h"><h3>Activity</h3><span class="sub" id="feedSub"></span><span class="spacer"></span><button class="small ghost" id="btnClearFeed">Clear finished</button></div>
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CODING RELAY ================= -->
+  <section class="panel" id="panel-tasks">
+    <div class="card">
+      <div class="row" style="align-items:flex-end">
+        <div class="shrink"><label style="margin-top:0">Cycle mode</label>
+          <select id="cycleModeSel" style="width:auto">
+            <option value="manual">Manual — step by step</option>
+            <option value="semi-auto">Semi-auto — approve before dispatch</option>
+            <option value="full-auto">Full-auto loop</option>
+          </select></div>
+        <div class="shrink"><label style="margin-top:0">Auto-cycle</label>
+          <select id="intervalSel" style="width:auto">
+            <option value="0">Off</option><option value="10">Every 10s</option><option value="30">Every 30s</option><option value="60">Every minute</option>
+          </select></div>
+        <div></div>
+        <div class="shrink"><button id="btnCycle" title="Run one relay cycle now"><svg class="i sm"><use href="#i-refresh"/></svg>Run cycle</button></div>
+        <div class="shrink"><button id="btnGhost" title="Auto-type coder dispatches into the calibrated desktop window">Ghost mode: off</button></div>
+        <div class="shrink"><button id="btnGhostCal" title="Calibrate the coding agent's input box (hover it, press F8)"><svg class="i sm"><use href="#i-target"/></svg>Calibrate coder</button></div>
+      </div>
+      <div class="muted" id="ghostCalInfo" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card" id="onboarding" style="display:none">
+      <div class="card-h"><h3>Getting started</h3></div>
+      <div class="muted" id="onboardSteps"></div>
+    </div>
+
+    <div class="banner question" id="gateBanner" style="display:none">
+      <b>Approval needed.</b> Report <b><span id="gateTask"></span></b> is packaged and waiting for you.
+      <div class="inline-actions"><button class="primary small" id="btnGateDispatch"><svg class="i sm"><use href="#i-check"/></svg>Approve &amp; dispatch</button></div>
+    </div>
+    <div class="banner error" id="ghostBanner" style="display:none">
+      <b>Ghost mode was stopped.</b> Task <b><span id="ghostTask"></span></b> paused mid-dispatch (mouse moved or Esc).
+      <div class="inline-actions"><button class="primary small" id="btnGhostResume"><svg class="i sm"><use href="#i-play"/></svg>Resume</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>New task</h3></div>
+      <textarea id="taskPrompt" placeholder="e.g. Add rate limiting to the login API and write tests"></textarea>
+      <div class="row">
+        <div><label>Target app</label><select id="taskApp"></select></div>
+        <div style="max-width:220px"><label>Source</label><select id="taskSource"><option value="user">Me (direct)</option><option value="architect">Architect</option></select></div>
+        <div class="shrink"><button class="primary" id="btnAddTask"><svg class="i sm"><use href="#i-plus"/></svg>Create task</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Pipeline</h3><span class="sub" id="plTask"></span></div>
+      <div class="pipeline" id="pipelineNodes"></div>
+      <div class="pl-meta" id="plMeta"></div>
+    </div>
+
+    <div class="card">
+      <div class="filterbar" id="filterTabs">
+        <button class="ftab active" data-filter="all">All <span class="cnt"></span></button>
+        <button class="ftab" data-filter="active">Active <span class="cnt"></span></button>
+        <button class="ftab" data-filter="queued">Queued <span class="cnt"></span></button>
+        <button class="ftab" data-filter="attention">Needs attention <span class="cnt"></span></button>
+        <button class="ftab" data-filter="completed">Completed <span class="cnt"></span></button>
+      </div>
+      <table>
+        <thead><tr><th style="width:92px">ID</th><th style="width:130px">App</th><th style="width:90px">From</th><th style="width:150px">Status</th><th>Title</th><th style="width:130px"></th></tr></thead>
+        <tbody id="taskRows"></tbody>
+      </table>
+      <div id="tasksEmpty" class="empty" style="display:none">No tasks in this view.</div>
+    </div>
+  </section>
+
+  <!-- ================= ARCHITECT ================= -->
+  <section class="panel" id="panel-architect">
+    <div class="banner question" id="questionBanner" style="display:none">
+      <b>The architect asks:</b> <span id="questionText"></span>
+      <label>Your answer</label>
+      <textarea id="answerText" style="min-height:64px"></textarea>
+      <div class="inline-actions"><button class="primary small" id="btnAnswer"><svg class="i sm"><use href="#i-send"/></svg>Send answer</button></div>
+    </div>
+    <div class="banner ready" id="readyBanner" style="display:none">
+      <b><span id="readyTask"></span></b> — coder report ready. Copy it, paste it into the architect chat, then paste the reply below.
+      <div class="inline-actions"><button class="small" id="btnCopyReady"><svg class="i sm"><use href="#i-copy"/></svg>Copy report</button></div>
+    </div>
+    <div class="banner error" id="modeBanner" style="display:none"></div>
+    <div class="card">
+      <div class="card-h"><h3>Message the architect</h3></div>
+      <p class="hint" id="msgHint"></p>
+      <textarea id="archMsg" placeholder="Project brief, plan request, feedback"></textarea>
+      <div class="inline-actions"><button class="primary small" id="btnArchMsg"><svg class="i sm"><use href="#i-send"/></svg>Send to architect</button></div>
+    </div>
+    <div class="card" id="manualBox">
+      <div class="card-h"><h3>Paste the architect's reply</h3><span class="sub">Manual mode</span></div>
+      <p class="hint">Markers (<code>TARGET-APP</code>, <code>VERDICT</code>, <code>OPERATOR-QUESTION</code>, final-line <code>DONE</code>) are detected automatically. Hotkey <b>Ctrl+Alt+A</b> works too.</p>
+      <textarea id="archReply" placeholder="Paste the architect's reply here"></textarea>
+      <div class="inline-actions"><button class="primary small" id="btnArchReply">Process reply</button></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Conversation</h3></div>
+      <div id="convList"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB READER ================= -->
+  <section class="panel" id="panel-browser">
+    <div class="card">
+      <div class="card-h"><h3>Browser tabs</h3><span class="spacer"></span><button class="small" id="btnTabs"><svg class="i sm"><use href="#i-refresh"/></svg>Refresh</button></div>
+      <p class="hint">Reads tabs through Chrome's debug port. Run <code>node taskpilot.mjs browser start</code> first (isolated profile — sign in once per site).</p>
+      <div id="tabsList"></div>
+    </div>
+    <div class="card" id="tabPreviewCard" style="display:none">
+      <div class="card-h"><h3 id="tabPreviewTitle"></h3></div>
+      <pre class="preview" id="tabPreview"></pre>
+      <label>Extra instruction <span class="muted">· optional</span></label>
+      <input id="tabPrompt" placeholder="e.g. Review this design and list the fixes">
+      <div class="row">
+        <div><label>Target app</label><select id="tabApp"></select></div>
+        <div class="shrink"><button class="primary" id="btnTabTask"><svg class="i sm"><use href="#i-plus"/></svg>Create task from tab</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APPS ================= -->
+  <section class="panel" id="panel-apps">
+    <div class="card">
+      <div class="card-h"><h3>Project folders</h3></div>
+      <p class="hint">Each app gets <code>taskpilot\</code> (inbox / outbox) and <code>.taskpilot\</code> (agent handshake).</p>
+      <div id="appsList"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Register a project</h3></div>
+      <div class="row" style="margin-top:-8px">
+        <div><label>Name</label><input id="appName" placeholder="my-project"></div>
+        <div style="flex:2"><label>Folder path</label><input id="appPath" placeholder="D:\Projects\My Project"></div>
+        <div class="shrink"><button class="primary" id="btnAddApp"><svg class="i sm"><use href="#i-plus"/></svg>Register</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="panel" id="panel-settings">
+    <div class="card">
+      <div class="card-h"><h3>AI provider</h3><span class="sub">Used only by the coding relay's auto mode — the Bridge needs no API</span></div>
+      <div class="lbl" style="margin-top:0"><span class="n">1</span>Provider</div>
+      <div class="presets" id="presetGrid"></div>
+      <div class="inline-actions" id="manualSaveRow" style="display:none"><button class="primary" id="btnSaveManual"><svg class="i sm"><use href="#i-save"/></svg>Use manual mode</button></div>
+      <div id="provDetail">
+        <div class="lbl" style="margin-top:20px"><span class="n">2</span>API key <a id="keyLink" href="#" target="_blank" rel="noopener" style="margin-left:8px; font-weight:500">Get a key <svg class="i sm" style="vertical-align:-2px"><use href="#i-external"/></svg></a></div>
+        <div class="row" style="align-items:center">
+          <div><input type="password" id="setApiKey" autocomplete="off" placeholder="Paste your API key"></div>
+          <div class="shrink"><span class="tag" id="keyState">…</span></div>
+        </div>
+        <div class="muted" id="keyEnvNote" style="margin-top:6px"></div>
+        <div class="lbl" style="margin-top:20px"><span class="n">3</span>Model</div>
+        <div class="row">
+          <div><select id="modelSel"></select></div>
+          <div class="shrink"><button id="btnModels" title="Fetch the live model list with your key"><svg class="i sm"><use href="#i-refresh"/></svg>Refresh list</button></div>
+        </div>
+        <input id="setModel" placeholder="Model id, e.g. gemini-2.5-pro" style="margin-top:8px; display:none">
+        <div class="inline-actions">
+          <button id="btnTest"><svg class="i sm"><use href="#i-plug"/></svg>Test connection</button>
+          <button class="primary" id="btnSaveProvider"><svg class="i sm"><use href="#i-save"/></svg>Save provider</button>
+        </div>
+        <div id="settingsResult"></div>
+        <div class="muted" id="modelsResult" style="margin-top:6px"></div>
+        <details style="margin-top:16px"><summary>Advanced — base URL and env variable</summary>
+          <div class="settings-grid">
+            <div class="full"><label>Base URL <span class="muted">· set by the provider, change only for custom servers</span></label><input id="setBaseUrl" placeholder="https://…/v1"></div>
+            <div><label>Env variable in .env</label><input id="setApiKeyEnv" placeholder="auto"></div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>General</h3></div>
+      <div class="settings-grid" style="margin-top:-8px">
+        <div><label>Default app</label><select id="setDefaultApp"></select></div>
+        <div><label>Poll interval (minutes, CLI watch)</label><input type="number" id="setPoll" min="1" max="120"></div>
+        <div><label>Dashboard port</label><input type="number" id="setPort" min="1024" max="65535"></div>
+        <div><label>Tab-reader port (CDP)</label><input type="number" id="setCdp" min="1024" max="65535"></div>
+        <div class="full"><div class="lbl" style="margin-top:20px">Relay safety</div></div>
+        <div><label style="margin-top:0">Max retries (loop guard)</label><input type="number" id="setMaxRetries" min="1" max="20"></div>
+        <div><label style="margin-top:0">Max turns per run</label><input type="number" id="setMaxTurnsPerRun" min="2" max="100"></div>
+        <div><label>Max turns per chat</label><input type="number" id="setMaxTurns" min="2" max="100"></div>
+        <div><label>Context budget (characters)</label><input type="number" id="setContextChars" min="2000" max="200000" step="500"></div>
+        <div class="full" style="margin-top:6px">
+          <label class="check"><input type="checkbox" id="setRequireApproval"> Require approval before a task is marked complete</label>
+          <label class="check"><input type="checkbox" id="setAutoCopy"> Copy the trigger prompt and notify on dispatch</label>
+          <label class="check"><input type="checkbox" id="setDesktopNotify"> Desktop notifications</label>
+        </div>
+      </div>
+      <div class="inline-actions">
+        <button class="primary" id="btnSaveSettings"><svg class="i sm"><use href="#i-save"/></svg>Save settings</button>
+        <span id="generalResult"></span>
+      </div>
+    </div>
+  </section>
+</main>
+    <div class="footer">TaskPilot 2.0 · runs locally on 127.0.0.1 · API keys stay in your local .env</div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<!-- ================= ENDPOINT MODAL ================= -->
+<div class="modal-bg" id="epModal">
+  <div class="modal">
+    <h2 id="epModalTitle">Add endpoint</h2>
+    <p class="hint" style="margin:0 0 14px">A place TaskPilot can send commands to — a website tab or an installed desktop app.</p>
+    <div class="seg" id="epKind"><button data-k="browser" class="on"><svg class="i sm"><use href="#i-globe"/></svg>Browser tab</button><button data-k="desktop"><svg class="i sm"><use href="#i-monitor"/></svg>Desktop app</button></div>
+    <label>Name</label>
+    <input id="epName" placeholder="e.g. Gemini, ZCode, Notepad">
+    <div id="epBrowserFields">
+      <label>Tab URL or title contains</label>
+      <input id="epUrl" placeholder="gemini.google.com">
+      <label class="check"><input type="checkbox" id="epNewChat"> Start a new chat for every command <span class="muted">(ChatGPT, Gemini, Claude, AI Studio, Z.ai)</span></label>
+    </div>
+    <div id="epDesktopFields" style="display:none">
+      <label>Window title contains</label>
+      <div style="display:flex; gap:8px"><input id="epWin" placeholder="e.g. ZCode" list="winList"><button id="btnPickWin" style="flex:0 0 auto"><svg class="i sm"><use href="#i-list"/></svg>Open windows</button></div>
+      <datalist id="winList"></datalist>
+      <div class="row">
+        <div><label>After typing</label>
+          <select id="epReply"><option value="none">Send only</option><option value="read">Read the reply back</option></select></div>
+        <div><label>Wait before reading (s)</label><input type="number" id="epWait" min="2" max="900" value="20"></div>
+        <div><label>Stable for (s)</label><input type="number" id="epStable" min="2" max="120" value="6"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="epSubmit" checked> Press Enter after typing</label>
+      <label class="check"><input type="checkbox" id="epFast"> Paste instantly instead of typing</label>
+    </div>
+    <label>Standing instruction <span class="muted">· optional, added before every command</span></label>
+    <textarea id="epInstr" style="min-height:64px" placeholder="e.g. You are the coder. Apply the change, then reply with a short summary."></textarea>
+    <div class="inline-actions" style="justify-content:flex-end">
+      <button class="ghost" id="btnEpCancel">Cancel</button>
+      <button class="primary" id="btnEpSave">Save endpoint</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ROUTE MODAL ================= -->
+<div class="modal-bg" id="rtModal">
+  <div class="modal">
+    <h2>Add route</h2>
+    <p class="hint" style="margin:0 0 6px">When <b>From</b> replies, the reply is sent to <b>To</b>. Chains stop on the stop word, at max hops, or when the same text bounces back.</p>
+    <div class="row">
+      <div><label>From</label><select id="rtFrom"></select></div>
+      <div class="shrink" style="padding-bottom:8px; color:var(--faint)"><svg class="i"><use href="#i-arrow"/></svg></div>
+      <div><label>To</label><select id="rtTo"></select></div>
+    </div>
+    <label>Message template <span class="muted">· <code>{{reply}}</code> = the reply, <code>{{from}}</code> = sender</span></label>
+    <textarea id="rtTpl" style="min-height:70px">{{reply}}</textarea>
+    <div class="row">
+      <div><label>Stop word (last line)</label><input id="rtStop" value="DONE"></div>
+      <div><label>Max hops per chain</label><input type="number" id="rtHops" min="1" max="50" value="6"></div>
+    </div>
+    <div class="inline-actions" style="justify-content:flex-end">
+      <button class="ghost" id="btnRtCancel">Cancel</button>
+      <button class="primary" id="btnRtSave">Save route</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TASK DRAWER ================= -->
+<div id="drawerOverlay"></div>
+<aside id="drawer">
+  <div class="dhead">
+    <h2 id="drawerTitle">Task</h2>
+    <span id="drawerStatus"></span>
+    <button class="icon ghost" id="btnDrawerClose" title="Close"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dtabs">
+    <button data-dpanel="console" class="active">Console</button>
+    <button data-dpanel="turns">Turns</button>
+    <button data-dpanel="controls">Controls</button>
+  </div>
+  <div class="dpanel active" id="dpanel-console"><div class="console" id="consoleOut"></div></div>
+  <div class="dpanel" id="dpanel-turns"><div id="turnsList"></div></div>
+  <div class="dpanel" id="dpanel-controls">
+    <div class="card">
+      <div class="card-h"><h3>Human in the loop</h3></div>
+      <div id="drawerActions" class="inline-actions" style="margin:0 0 6px"></div>
+      <label>Task specification <span class="muted" id="promptDirty"></span></label>
+      <textarea id="drawerPrompt" style="min-height:120px"></textarea>
+      <div class="inline-actions">
+        <button class="small" id="btnSavePrompt"><svg class="i sm"><use href="#i-save"/></svg>Save prompt</button>
+        <button class="small primary" id="btnApproveDispatch">Approve &amp; dispatch</button>
+      </div>
+      <div class="muted" style="margin-top:10px" id="drawerHint"></div>
+    </div>
+    <div class="card"><div class="card-h"><h3>Details</h3></div><pre class="preview" id="drawerMeta" style="max-height:220px"></pre></div>
+  </div>
+</aside>
+
+<script>
+const $ = (id) => document.getElementById(id);
+/** inline SVG icon from the sprite */
+const ic = (n, cls = 'sm') => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const PAGE = {
+  bridge: ['Bridge', 'Send commands between browser tabs and desktop apps'],
+  tasks: ['Coding relay', 'Architect AI and your local coding agent, task by task'],
+  architect: ['Architect', 'Talk to the planning model'],
+  browser: ['Tab reader', 'Turn any open browser tab into a task'],
+  apps: ['Apps', 'Project folders the coding relay works in'],
+  settings: ['Settings', 'AI provider, ports and safety limits'],
+};
+let STATE = null, SETTINGS = null, BRIDGE = null, STATUS = null, GHOST = { ghostMode: false, calibration: null };
+let DETAIL = null, drawerTaskId = null, drawerSSE = null, selectedTab = null, activeFilter = 'all', consoleLines = 0;
+let serverUp = null; // unknown until the first status poll (so the pill always gets painted)
+const openCmds = new Set();
+const lastRender = {};
+
+// ================= helpers =================
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(msg, kind = 'ok') {
+  if (kind === false) kind = 'err';
+  if (kind === true) kind = 'ok';
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind === 'ok' ? '' : kind);
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
+  setTimeout(() => el.remove(), kind === 'err' ? 8000 : 4500);
+}
+async function api(path, body, { method } = {}) {
+  let res;
+  try {
+    res = await fetch(path, body !== undefined ? { method: method || 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) } : undefined);
+  } catch {
+    setServerUp(false);
+    throw new Error('Server offline — start it with: node server.mjs');
+  }
+  const data = await res.json().catch(() => ({ ok: false, error: 'Broken server response' }));
+  if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+/** Run an action with a visible busy state: disables the button, shows a spinner, blocks double clicks. */
+async function act(btn, fn, { busy = 'Working…', ok = null } = {}) {
+  if (btn && btn.dataset.busy) return;
+  const orig = btn ? btn.innerHTML : '';
+  if (btn) { btn.dataset.busy = '1'; btn.disabled = true; btn.classList.add('is-busy'); btn.innerHTML = `<span class="spin"></span>${esc(busy)}`; }
+  try {
+    const r = await fn();
+    if (ok) toast(typeof ok === 'function' ? ok(r) : ok);
+    return r;
+  } catch (err) {
+    toast(err.message, 'err');
+  } finally {
+    if (btn) { delete btn.dataset.busy; btn.disabled = false; btn.classList.remove('is-busy'); btn.innerHTML = orig; }
+  }
+}
+/** Only re-render a region when its data really changed (keeps hover, focus and open rows stable). */
+function changed(key, data) {
+  const sig = JSON.stringify(data);
+  if (lastRender[key] === sig) return false;
+  lastRender[key] = sig;
+  return true;
+}
+/** Never overwrite a control the user is interacting with. */
+function busyControl(el) { return el === document.activeElement || el.dataset.dirty === '1'; }
+function setSelectOptions(el, html) {
+  if (busyControl(el)) return;
+  const v = el.value;
+  if (el.innerHTML !== html) el.innerHTML = html;
+  if ([...el.options].some((o) => o.value === v)) el.value = v;
+}
+function fmtTime(iso) { return iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'; }
+function fmtAgo(iso) { if (!iso) return ''; const s = Math.max(0, Math.round((Date.now() - new Date(iso)) / 1000)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.floor(s / 60)}m ago` : `${Math.floor(s / 3600)}h ago`; }
+function fmtDur(ms) { if (ms == null || !Number.isFinite(ms)) return ''; const s = Math.round(ms / 1000); return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's'; }
+function epName(id) { if (id === 'operator') return 'You'; const e = (BRIDGE?.endpoints || []).find((x) => x.id === id); return e ? e.name : (id === 'cli' ? 'CLI' : id === 'hotkey' ? 'Hotkey' : id); }
+
+function setServerUp(up) {
+  if (serverUp === up) return;
+  serverUp = up;
+  $('offlineBar').classList.toggle('show', !up);
+  document.querySelectorAll('main button, .hactions button').forEach((b) => { if (!b.dataset.busy) b.disabled = !up; });
+  setPill('pServer', up ? 'ok' : 'bad', up ? 'Server' : 'Server offline');
+}
+function setPill(id, cls, text, title) {
+  const el = $(id);
+  el.className = 'pill ' + (cls || '');
+  const dot = '<span class="dot"></span>';
+  if (id === 'pRun') { $('pRunTxt').textContent = text; }
+  else el.innerHTML = dot + esc(text);
+  if (title) el.title = title;
+}
+
+// ================= live status (every 1.5s) =================
+async function pollStatus() {
+  try {
+    const r = await fetch('/api/status');
+    STATUS = await r.json();
+    setServerUp(true);
+  } catch { setServerUp(false); return; }
+  const d = STATUS.driver || {};
+  setPill('pDriver', !d.up ? 'bad' : d.inputOk === false ? 'warn' : d.busy ? 'busy' : 'ok',
+    !d.up ? 'Desktop driver off' : d.inputOk === false ? 'Desktop locked / minimized' : d.busy ? 'Desktop driver · working' : 'Desktop driver',
+    !d.up ? 'Not running — start it: python gui-agent/ghost_driver.py' : d.inputOk === false ? 'Windows is refusing mouse/keyboard input: keep the Remote Desktop window open (not minimized) and unlocked. Desktop commands wait until then.' : 'Ghost driver running');
+  const ex = STATUS.extension || {};
+  setPill('pExt', ex.connected ? 'ok' : 'warn', ex.connected ? `Extension · ${(ex.info?.tabs || []).length} tabs` : 'Extension offline',
+    ex.connected ? 'Chrome extension is polling' : 'Load browser-extension/ in chrome://extensions (Developer mode → Load unpacked)');
+  setPill('pWatcher', STATUS.watcher ? 'ok' : '', STATUS.watcher ? 'Watcher' : 'Watcher off');
+  const run = STATUS.bridge?.running || [];
+  const q = STATUS.bridge?.queued || 0;
+  setPill('pRun', STATUS.paused ? 'warn' : run.length ? 'busy' : '', STATUS.paused ? 'Paused' : run.length ? `Running ${run.length}${q ? ` · ${q} queued` : ''}` : q ? `${q} queued` : 'Idle');
+  $('btnPause').innerHTML = STATUS.paused ? ic('play') + 'Resume all' : ic('pause') + 'Pause all';
+  $('btnPause').classList.toggle('warnbtn', STATUS.paused);
+
+  // lock bar: the driver owns the mouse/keyboard
+  const lockOn = d.up && d.busy && !d.calibrating;
+  $('lockBar').classList.toggle('show', lockOn);
+  if (lockOn) {
+    const cmdId = String(d.bridgeJobId || '').split(':')[0];
+    const c = run.find((x) => x.id === cmdId);
+    $('lockTxt').innerHTML = c ? `<b>Working on ${esc(epName(c.to))}</b> · ${esc(cmdId)} · ${esc(c.stage || c.status)}` : `<b>Typing into the coder window</b>${d.jobId ? ' · ' + esc(d.jobId) : ''}`;
+  }
+  // calibration bar
+  $('calBar').classList.toggle('show', Boolean(d.up && d.calibrating));
+  if (d.calibrating) $('calTxt').innerHTML = `<b>Calibrating ${esc(d.calTarget?.label || 'the coder input box')}.</b> Hover it and press <b>F8</b> — Esc cancels.`;
+  // nav badges
+  const active = run.length + q;
+  $('navBridgeBadge').style.display = active ? '' : 'none';
+  $('navBridgeBadge').textContent = active;
+}
+
+// ================= BRIDGE =================
+let cmdMode = 'type';
+async function loadBridge() {
+  try { BRIDGE = await api('/api/bridge/state'); renderBridge(); }
+  catch { /* offline handled by status poll */ }
+}
+function tabOpenFor(ep) {
+  const tabs = BRIDGE?.extension?.info?.tabs;
+  if (!BRIDGE?.extension?.connected || !tabs) return null;
+  const n = ep.urlMatch.toLowerCase();
+  return tabs.some((t) => (t.url || '').toLowerCase().includes(n) || (t.title || '').toLowerCase().includes(n));
+}
+function renderBridge() {
+  if (!BRIDGE) return;
+  const eps = BRIDGE.endpoints || [];
+  // --- selects ---
+  const opts = eps.map((e) => `<option value="${esc(e.id)}">${esc(e.name)} — ${e.kind === 'browser' ? 'browser' : 'desktop'}</option>`).join('');
+  setSelectOptions($('cmdTo'), eps.length ? opts : '<option value="">(add an endpoint first)</option>');
+  setSelectOptions($('cmdFwd'), '<option value="">— no forwarding —</option>' + opts);
+  updateComposer();
+
+  // --- endpoints ---
+  if (changed('eps', [eps, BRIDGE.extension?.connected, (BRIDGE.extension?.info?.tabs || []).map((t) => t.url)])) {
+    $('epList').innerHTML = eps.length ? eps.map((e) => {
+      const tags = [];
+      if (e.kind === 'browser') {
+        tags.push(`<span class="tag info">${esc(e.urlMatch)}</span>`);
+        const open = tabOpenFor(e);
+        tags.push(open === null ? '<span class="tag">tab status unknown</span>' : open ? '<span class="tag ok">tab open</span>' : '<span class="tag bad">no matching tab</span>');
+        tags.push('<span class="tag ok">reply: auto</span>');
+        if (e.newChat) tags.push('<span class="tag">new chat each time</span>');
+      } else {
+        tags.push(`<span class="tag pur">window: ${esc(e.windowTitle)}</span>`);
+        tags.push(e.input ? `<span class="tag ok" title="${esc(e.input.capturedTitle)}">input @ ${e.input.x},${e.input.y}</span>` : '<span class="tag bad">input not calibrated</span>');
+        if (e.reply === 'read') tags.push(e.output ? `<span class="tag ok">output @ ${e.output.x},${e.output.y}</span>` : '<span class="tag bad">output not calibrated</span>');
+        else tags.push('<span class="tag">reply: none</span>');
+      }
+      if (e.instruction) tags.push('<span class="tag warn" title="' + esc(e.instruction) + '">standing instruction</span>');
+      const acts = e.kind === 'desktop'
+        ? `<button class="small" data-cal="${esc(e.id)}" data-slot="input" title="Hover the app's text box, press F8">${ic('target')}Input</button>
+           <button class="small" data-cal="${esc(e.id)}" data-slot="output" title="Hover the area where the app shows its answer, press F8">${ic('target')}Output</button>`
+        : '';
+      return `<div class="ep ${e.kind}">
+        <div class="ic">${ic(e.kind === 'browser' ? 'globe' : 'monitor', '')}</div>
+        <div style="min-width:0"><div class="nm">${esc(e.name)} <span class="muted" style="font-weight:400">${esc(e.id)}</span></div><div class="tags">${tags.join('')}</div></div>
+        <div class="acts">${acts}
+          <button class="small" data-test="${esc(e.id)}" title="Send a short test message">${ic('play')}Test</button>
+          <button class="icon ghost" data-edit="${esc(e.id)}" title="Edit">${ic('edit')}</button>
+          <button class="icon ghost" data-delep="${esc(e.id)}" title="Remove">${ic('trash')}</button></div>
+      </div>`;
+    }).join('') : `<div class="empty">No endpoints yet.<br>Add a <b>browser tab</b> (e.g. gemini.google.com) and a <b>desktop app</b> (e.g. ZCode), then send commands between them.</div>`;
+    document.querySelectorAll('[data-cal]').forEach((b) => { b.onclick = () => act(b, () => api('/api/bridge/calibrate', { endpointId: b.dataset.cal, slot: b.dataset.slot }), { busy: 'Arming…', ok: (r) => r.message }).then(pollStatus); });
+    document.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => openEpModal(eps.find((e) => e.id === b.dataset.edit)); });
+    document.querySelectorAll('[data-delep]').forEach((b) => {
+      b.onclick = () => { if (!confirm(`Remove endpoint "${b.dataset.delep}"? Its routes are removed too.`)) return; act(b, () => api('/api/bridge/endpoint/remove', { id: b.dataset.delep }), { busy: '', ok: 'Endpoint removed' }).then(loadBridge); };
+    });
+    document.querySelectorAll('[data-test]').forEach((b) => {
+      b.onclick = () => {
+        const e = eps.find((x) => x.id === b.dataset.test);
+        const text = e.kind === 'browser' ? 'TaskPilot test: reply with the single word PONG.' : 'TaskPilot test message';
+        act(b, () => api('/api/bridge/send', { to: e.id, text }), { busy: 'Queuing…', ok: (r) => `Test queued: ${r.command.id} → ${e.name}` }).then(loadBridge);
+      };
+    });
+  }
+
+  // --- routes ---
+  if (changed('routes', [BRIDGE.routes, eps.map((e) => e.name)])) {
+    $('routeList').innerHTML = (BRIDGE.routes || []).length ? BRIDGE.routes.map((r) => `
+      <div class="rt ${r.enabled ? '' : 'off'}">
+        <b>${esc(epName(r.from))}</b><span class="arrow">${ic('arrow')}</span><b>${esc(epName(r.to))}</b>
+        <span class="muted">stop "${esc(r.stopWord || '—')}" · max ${r.maxHops} hops${r.template !== '{{reply}}' ? ' · template' : ''}</span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="small" data-rtog="${esc(r.id)}">${r.enabled ? 'Disable' : 'Enable'}</button>
+        <button class="icon ghost" data-rdel="${esc(r.id)}" title="Remove">${ic('trash')}</button>
+      </div>`).join('') : '<div class="empty">No routes yet. For example <b>Gemini → ZCode</b> turns a plan into a coding command, and <b>ZCode → Gemini</b> sends the result back for review.</div>';
+    document.querySelectorAll('[data-rtog]').forEach((b) => {
+      b.onclick = () => { const r = BRIDGE.routes.find((x) => x.id === b.dataset.rtog); act(b, () => api('/api/bridge/route', { ...r, enabled: !r.enabled }), { busy: '' }).then(loadBridge); };
+    });
+    document.querySelectorAll('[data-rdel]').forEach((b) => { b.onclick = () => act(b, () => api('/api/bridge/route/remove', { id: b.dataset.rdel }), { busy: '', ok: 'Route removed' }).then(loadBridge); });
+  }
+
+  // --- feed ---
+  const cmds = BRIDGE.commands || [];
+  const running = cmds.filter((c) => ['sending', 'waiting-reply'].includes(c.status)).length;
+  $('feedSub').textContent = cmds.length ? `${cmds.length} recent · ${running} running` : '';
+  if (changed('feed', [cmds.map((c) => [c.id, c.status, c.stage, c.updatedAt]), [...openCmds]])) {
+    $('feed').innerHTML = cmds.length ? cmds.map((c) => {
+      const live = ['sending', 'waiting-reply'].includes(c.status);
+      const stLabel = { queued: 'Queued', sending: c.stage === 'browser' ? 'In the tab…' : c.stage === 'baseline' ? 'Reading…' : 'Typing…', 'waiting-reply': c.stage === 'read' ? 'Reading reply…' : 'Waiting reply', done: 'Done', failed: 'Failed', cancelled: 'Cancelled' }[c.status] || c.status;
+      const lastLog = (c.log || []).slice(-1)[0]?.msg || '';
+      return `<div class="cmd ${live ? 'running' : ''} ${c.status === 'failed' ? 'failed' : ''} ${openCmds.has(c.id) ? 'open' : ''}" data-cmd="${esc(c.id)}">
+        <div class="cmd-h">
+          <span class="st ${c.status}">${live ? '<span class="spin"></span>' : ''}${esc(stLabel)}</span>
+          <span class="id">${esc(c.id)}</span>
+          <span class="route">${esc(epName(c.from))} ${ic('arrow')} <b>${esc(epName(c.to))}</b>${c.hop ? ` <span class="tag">hop ${c.hop}</span>` : ''}</span>
+          <span class="txt" title="${esc(lastLog)}">${esc(c.readOnly ? 'Capture text' : c.text.slice(0, 140))}</span>
+          <span class="muted" style="white-space:nowrap">${fmtAgo(c.updatedAt)}</span>
+        </div>
+        <div class="cmd-b">
+          ${c.readOnly ? '' : `<div class="lbl">Sent</div><pre class="preview">${esc(c.text.length > 3000 ? c.text.slice(0, 3000) + '\n…' : c.text)}</pre>`}
+          ${c.reply ? `<div class="lbl">Reply</div><pre class="preview">${esc(c.reply.length > 6000 ? c.reply.slice(0, 6000) + '\n…' : c.reply)}</pre>` : ''}
+          ${c.error ? `<div class="lbl">Error</div><div class="result-err" style="margin:0">${esc(c.error)}</div>` : ''}
+          <div class="lbl">Log</div>
+          <div class="logl">${(c.log || []).map((l) => `<div><span>${esc(fmtTime(l.at).slice(-8))}</span> ${esc(l.msg)}</div>`).join('')}</div>
+          <div class="inline-actions">
+            ${!['done', 'failed', 'cancelled'].includes(c.status) ? `<button class="small danger" data-ccancel="${esc(c.id)}">${ic('x')}Cancel</button>` : ''}
+            ${['failed', 'cancelled', 'done'].includes(c.status) ? `<button class="small" data-cretry="${esc(c.id)}">${ic('retry')}Send again</button>` : ''}
+            ${c.reply ? `<button class="small" data-ccopy="${esc(c.id)}">${ic('copy')}Copy reply</button>` : ''}
+            ${c.reply ? `<button class="small" data-cuse="${esc(c.id)}">${ic('forward')}Use as new command</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty">Nothing sent yet.<br>Pick a target and press <b>Send</b> — progress shows up here live.</div>';
+    document.querySelectorAll('.cmd-h').forEach((h) => {
+      h.onclick = () => { const id = h.parentElement.dataset.cmd; openCmds.has(id) ? openCmds.delete(id) : openCmds.add(id); h.parentElement.classList.toggle('open'); lastRender.feed = null; };
+    });
+    document.querySelectorAll('[data-ccancel]').forEach((b) => { b.onclick = () => act(b, () => api('/api/bridge/command/cancel', { id: b.dataset.ccancel }), { busy: 'Cancelling…', ok: 'Cancelled' }).then(loadBridge); });
+    document.querySelectorAll('[data-cretry]').forEach((b) => { b.onclick = () => act(b, () => api('/api/bridge/command/retry', { id: b.dataset.cretry }), { busy: 'Queuing…', ok: (r) => `Queued again as ${r.command.id}` }).then(loadBridge); });
+    document.querySelectorAll('[data-ccopy]').forEach((b) => {
+      b.onclick = async () => { const c = cmds.find((x) => x.id === b.dataset.ccopy); try { await navigator.clipboard.writeText(c.reply); toast('Reply copied'); } catch { toast('Clipboard blocked by the browser', 'err'); } };
+    });
+    document.querySelectorAll('[data-cuse]').forEach((b) => {
+      b.onclick = () => { const c = cmds.find((x) => x.id === b.dataset.cuse); $('cmdText').value = c.reply; setMode('type'); $('cmdText').focus(); toast('Reply loaded into the composer — pick a target and Send', 'info'); };
+    });
+  }
+}
+function selectedEp(id) { return (BRIDGE?.endpoints || []).find((e) => e.id === id); }
+function setMode(m) {
+  cmdMode = m;
+  document.querySelectorAll('#cmdMode button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  updateComposer();
+}
+function updateComposer() {
+  const ep = selectedEp($('cmdTo').value);
+  const isDesk = ep?.kind === 'desktop';
+  $('cmdModeWrap').style.display = isDesk ? '' : 'none';
+  if (!isDesk && cmdMode === 'read') cmdMode = 'type';
+  $('cmdTextWrap').style.display = cmdMode === 'read' ? 'none' : '';
+  let hint = '';
+  if (!ep) hint = 'Add an endpoint to start.';
+  else if (ep.kind === 'browser') hint = BRIDGE?.extension?.connected ? (tabOpenFor(ep) ? 'Goes to the open tab; the answer is captured automatically.' : `Open a tab matching "${ep.urlMatch}" first.`) : 'Browser extension is offline.';
+  else if (cmdMode === 'read') hint = ep.output ? 'Copies the text of the app\'s output area (Ctrl+A, Ctrl+C) — forward it anywhere.' : 'Calibrate this app\'s output point first.';
+  else hint = !STATUS?.driver?.up ? 'Desktop driver is not running.' : !ep.input ? 'Calibrate this app\'s input point first.' : ep.reply === 'read' ? 'Types it in, waits, then reads the reply back.' : 'Types it in and presses Enter.';
+  $('cmdHint').textContent = hint;
+  $('btnSend').innerHTML = cmdMode === 'read' ? ic('clipboard') + 'Capture' : ic('send') + 'Send';
+}
+$('cmdTo').onchange = () => { $('cmdTo').dataset.dirty = ''; updateComposer(); };
+$('cmdFwd').onchange = () => { $('cmdFwd').dataset.dirty = ''; };
+document.querySelectorAll('#cmdMode button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
+$('btnSend').onclick = () => {
+  const to = $('cmdTo').value;
+  if (!to) return toast('Add an endpoint first', 'err');
+  const body = { to, text: $('cmdText').value, forwardTo: $('cmdFwd').value || null, readOnly: cmdMode === 'read' };
+  act($('btnSend'), () => api('/api/bridge/send', body), { busy: 'Sending…', ok: (r) => `${r.command.id} queued → ${epName(to)}` })
+    .then((r) => { if (r) { if (!body.readOnly) $('cmdText').value = ''; openCmds.add(r.command.id); loadBridge(); } });
+};
+$('cmdText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('btnSend').click(); });
+$('btnClearFeed').onclick = () => act($('btnClearFeed'), () => api('/api/bridge/clear', {}), { busy: 'Clearing…', ok: (r) => `Removed ${r.removed} finished` }).then(loadBridge);
+
+// ---- endpoint modal ----
+let epEditing = null, epKind = 'browser';
+function setEpKind(k) {
+  epKind = k;
+  document.querySelectorAll('#epKind button').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+  $('epBrowserFields').style.display = k === 'browser' ? '' : 'none';
+  $('epDesktopFields').style.display = k === 'desktop' ? '' : 'none';
+}
+document.querySelectorAll('#epKind button').forEach((b) => { b.onclick = () => { if (!epEditing) setEpKind(b.dataset.k); }; });
+function openEpModal(ep = null) {
+  epEditing = ep;
+  $('epModalTitle').textContent = ep ? `Edit endpoint — ${ep.name}` : 'Add endpoint';
+  setEpKind(ep?.kind || 'browser');
+  $('epName').value = ep?.name || '';
+  $('epUrl').value = ep?.urlMatch || '';
+  $('epNewChat').checked = Boolean(ep?.newChat);
+  $('epWin').value = ep?.windowTitle || '';
+  $('epReply').value = ep?.reply || 'none';
+  $('epWait').value = ep?.replyWaitSec ?? 20;
+  $('epStable').value = ep?.stableSec ?? 6;
+  $('epSubmit').checked = ep ? ep.submit !== false : true;
+  $('epFast').checked = Boolean(ep?.fast);
+  $('epInstr').value = ep?.instruction || '';
+  $('epModal').classList.add('show');
+  setTimeout(() => $('epName').focus(), 50);
+}
+function closeModals() { $('epModal').classList.remove('show'); $('rtModal').classList.remove('show'); }
+$('btnAddEp').onclick = () => openEpModal();
+$('btnEpCancel').onclick = closeModals;
+$('btnPickWin').onclick = () => act($('btnPickWin'), async () => {
+  const r = await fetch('/api/bridge/windows').then((x) => x.json());
+  if (!r.ok) throw new Error(r.error);
+  $('winList').innerHTML = r.windows.map((w) => `<option value="${esc(w)}">`).join('');
+  toast(`${r.windows.length} open windows — click the field and pick one (then shorten it to a stable part, e.g. "Notepad")`, 'info');
+  $('epWin').focus();
+}, { busy: 'Listing…' });
+$('btnEpSave').onclick = () => act($('btnEpSave'), async () => {
+  const body = {
+    id: epEditing?.id, kind: epKind, name: $('epName').value, instruction: $('epInstr').value,
+    urlMatch: $('epUrl').value, newChat: $('epNewChat').checked,
+    windowTitle: $('epWin').value, reply: $('epReply').value, replyWaitSec: Number($('epWait').value), stableSec: Number($('epStable').value),
+    submit: $('epSubmit').checked, fast: $('epFast').checked,
+  };
+  const r = await api('/api/bridge/endpoint', body);
+  closeModals();
+  await loadBridge();
+  $('cmdTo').value = r.endpoint.id; updateComposer();
+  return r;
+}, { busy: 'Saving…', ok: (r) => r.endpoint.kind === 'desktop' && !r.endpoint.input ? `Saved "${r.endpoint.name}" — now calibrate its Input point` : `Saved "${r.endpoint.name}"` });
+
+// ---- route modal ----
+$('btnAddRoute').onclick = () => {
+  const eps = BRIDGE?.endpoints || [];
+  if (eps.length < 2) return toast('Add at least two endpoints first', 'err');
+  const opts = eps.map((e) => `<option value="${esc(e.id)}">${esc(e.name)} — ${e.kind === 'browser' ? 'browser' : 'desktop'}</option>`).join('');
+  $('rtFrom').innerHTML = opts; $('rtTo').innerHTML = opts;
+  $('rtTo').selectedIndex = 1;
+  $('rtModal').classList.add('show');
+};
+$('btnRtCancel').onclick = closeModals;
+$('btnRtSave').onclick = () => act($('btnRtSave'), async () => {
+  const r = await api('/api/bridge/route', { from: $('rtFrom').value, to: $('rtTo').value, template: $('rtTpl').value, stopWord: $('rtStop').value, maxHops: Number($('rtHops').value) });
+  closeModals(); await loadBridge(); return r;
+}, { busy: 'Saving…', ok: 'Route saved' });
+document.querySelectorAll('.modal-bg').forEach((m) => { m.addEventListener('mousedown', (e) => { if (e.target === m) closeModals(); }); });
+
+// ---- header actions ----
+$('btnPause').onclick = () => act($('btnPause'), () => api('/api/pause', { paused: !STATUS?.paused }), { busy: '…', ok: (r) => r.paused ? 'Paused — automatic actions stopped' : 'Resumed' }).then(() => { pollStatus(); refresh(); });
+$('btnStop').onclick = () => act($('btnStop'), () => api('/api/ghost/stop', {}), { busy: 'Stopping…', ok: 'Driver stopped — current job aborted' }).then(() => { pollStatus(); loadBridge(); });
+$('btnCalCancel').onclick = () => act($('btnCalCancel'), () => api('/api/ghost/stop', {}), { busy: '…', ok: 'Calibration cancelled' }).then(pollStatus);
+
+// ================= CODING RELAY (legacy tasks) =================
+const STATUS_EN = { QUEUED: 'Queued', ARCHITECT_PENDING: 'Architect pending', ARCHITECT_REVIEWING: 'Architect reviewing', READY_FOR_CODER: 'Ready for coder', CODER_EXECUTING: 'Coder executing', FEEDBACK_PACKAGING: 'Packaging', AWAITING_APPROVAL: 'Awaiting approval', COMPLETED: 'Completed', FAILED: 'Failed', PAUSED_LOOP_GUARD: 'Loop guard', PAUSED_HUMAN_INTERRUPT: 'Stopped by you', CANCELLED: 'Cancelled' };
+const STATE_COLOR = { QUEUED: 'warn', ARCHITECT_PENDING: 'accent', ARCHITECT_REVIEWING: 'accent', READY_FOR_CODER: 'purple', CODER_EXECUTING: 'purple', FEEDBACK_PACKAGING: 'accent', AWAITING_APPROVAL: 'warn', COMPLETED: 'good', FAILED: 'bad', PAUSED_LOOP_GUARD: 'bad', PAUSED_HUMAN_INTERRUPT: 'bad', CANCELLED: 'muted' };
+const ACTIVE_SET = ['ARCHITECT_PENDING', 'ARCHITECT_REVIEWING', 'READY_FOR_CODER', 'CODER_EXECUTING', 'FEEDBACK_PACKAGING', 'AWAITING_APPROVAL'];
+const ATTENTION_SET = ['FAILED', 'PAUSED_LOOP_GUARD', 'PAUSED_HUMAN_INTERRUPT'];
+const DONE_SET = ['COMPLETED', 'CANCELLED'];
+function statusChip(s) { return `<span class="status sc-${STATE_COLOR[s] || 'muted'}">${STATUS_EN[s] || esc(s)}</span>`; }
+
+function renderRelayHeader() {
+  const cfg = STATE.config;
+  if (!busyControl($('cycleModeSel'))) $('cycleModeSel').value = cfg.cycleMode || 'manual';
+  if (!busyControl($('intervalSel'))) $('intervalSel').value = String(cfg.autoCycleIntervalSec || 0);
+  $('intervalSel').disabled = (cfg.cycleMode || 'manual') === 'manual';
+  const attention = (STATE.tasks || []).filter((t) => ATTENTION_SET.includes(t.status) || t.status === 'AWAITING_APPROVAL').length;
+  $('navTaskBadge').style.display = attention ? '' : 'none';
+  $('navTaskBadge').textContent = attention;
+  if (cfg.provider !== 'manual' && !STATE.keySet) { $('modeBanner').style.display = 'block'; $('modeBanner').textContent = `Auto provider has no API key — set "${STATE.keyEnvName}" in Settings.`; }
+  else if (cfg.provider !== 'manual' && !cfg.model) { $('modeBanner').style.display = 'block'; $('modeBanner').textContent = 'No model selected — pick one in Settings.'; }
+  else $('modeBanner').style.display = 'none';
+}
+const PL_NODES = [{ key: 'architect', icon: 'chat', label: 'Architect AI' }, { key: 'handoff', icon: 'package', label: 'Handoff' }, { key: 'coder', icon: 'code', label: 'Coding agent' }, { key: 'review', icon: 'search', label: 'Diff & review' }];
+function pickActiveTask() {
+  const tasks = STATE.tasks || [];
+  for (const p of ['AWAITING_APPROVAL', 'FEEDBACK_PACKAGING', 'CODER_EXECUTING', 'ARCHITECT_PENDING', 'ARCHITECT_REVIEWING', 'READY_FOR_CODER', 'QUEUED', 'FAILED', 'PAUSED_LOOP_GUARD', 'PAUSED_HUMAN_INTERRUPT']) {
+    const c = tasks.filter((t) => t.status === p).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))[0];
+    if (c) return c;
+  }
+  return tasks[0] || null;
+}
+function renderPipeline() {
+  const active = pickActiveTask();
+  const pl = active ? ((STATE.pipelines || {})[active.id] || { node: 'handoff', startAt: active.createdAt, durations: {} }) : null;
+  if (!changed('pipeline', [active?.id, active?.status, pl])) return;
+  if (!active) {
+    $('plTask').textContent = '';
+    $('pipelineNodes').innerHTML = PL_NODES.map((n) => `<div class="pnode"><div class="picon">${ic(n.icon, '')}</div><div class="plabel">${n.label}</div><div class="ptime">idle</div></div>`).join(`<div class="pconn">${ic('chev')}</div>`);
+    $('plMeta').innerHTML = '<span class="muted">No tasks yet — create one above.</span>';
+    return;
+  }
+  $('plTask').textContent = `${active.id} · ${active.app}`;
+  const activeIdx = { architect: 0, handoff: 1, coder: 2, review: 3 }[pl.node] ?? -1;
+  const isError = ['FAILED', 'PAUSED_LOOP_GUARD', 'PAUSED_HUMAN_INTERRUPT'].includes(active.status);
+  $('pipelineNodes').innerHTML = PL_NODES.map((n, i) => {
+    let cls = 'pnode', time = '';
+    if (isError && i >= Math.max(activeIdx, 0)) { cls += ' error'; time = STATUS_EN[active.status].toLowerCase(); }
+    else if (i < activeIdx || active.status === 'COMPLETED') { cls += ' done'; time = fmtDur(pl.durations?.[n.key]) || '✓'; }
+    else if (i === activeIdx) { cls += ' active'; time = pl.startAt ? fmtDur(Date.now() - new Date(pl.startAt).getTime()) : '…'; time += pl.held ? ' · held' : ''; }
+    else time = 'pending';
+    return `<div class="${cls}"><div class="picon">${ic(n.icon, '')}</div><div class="plabel">${n.label}</div><div class="ptime">${time}</div></div>`;
+  }).join(`<div class="pconn">${ic('chev')}</div>`);
+  $('plMeta').innerHTML = `${statusChip(active.status)} ${pl.held ? '<span class="tag warn">held</span>' : ''}<span class="muted">last activity ${fmtTime(active.updatedAt)}</span><button class="small" id="plInspect">${ic('search')}Inspect</button>`;
+  $('plInspect').onclick = () => openDrawer(active.id);
+}
+setInterval(() => {
+  if (!STATE) return;
+  const active = pickActiveTask();
+  const pl = active && (STATE.pipelines || {})[active.id];
+  const el = document.querySelector('.pnode.active .ptime');
+  if (el && pl?.startAt) el.textContent = fmtDur(Date.now() - new Date(pl.startAt).getTime()) + (pl.held ? ' · held' : '');
+}, 1000);
+
+function renderTasks() {
+  const tasks = STATE.tasks || [];
+  const counts = { all: tasks.length, active: tasks.filter((t) => ACTIVE_SET.includes(t.status)).length, queued: tasks.filter((t) => t.status === 'QUEUED').length, attention: tasks.filter((t) => ATTENTION_SET.includes(t.status)).length, completed: tasks.filter((t) => DONE_SET.includes(t.status)).length };
+  document.querySelectorAll('#filterTabs .ftab').forEach((b) => { b.querySelector('.cnt').textContent = counts[b.dataset.filter] ?? 0; b.classList.toggle('active', b.dataset.filter === activeFilter); });
+  const filtered = tasks.filter((t) => activeFilter === 'active' ? ACTIVE_SET.includes(t.status) : activeFilter === 'queued' ? t.status === 'QUEUED' : activeFilter === 'attention' ? ATTENTION_SET.includes(t.status) : activeFilter === 'completed' ? DONE_SET.includes(t.status) : true);
+  if (!changed('tasks', [filtered.map((t) => [t.id, t.status, t.held, t.title, t.app])])) return;
+  $('taskRows').innerHTML = filtered.map((t) => `
+    <tr class="taskrow" data-id="${esc(t.id)}">
+      <td><b>${esc(t.id)}</b>${t.held ? ' <span class="tag warn">held</span>' : ''}</td>
+      <td>${esc(t.app)}</td>
+      <td class="muted">${t.source === 'architect' ? 'Architect' : 'You'}</td>
+      <td>${statusChip(t.status)}</td>
+      <td>${esc(t.title)}</td>
+      <td><div class="rowactions">
+        ${ATTENTION_SET.includes(t.status) ? `<button class="icon" data-retry="${esc(t.id)}" title="Retry">${ic('retry')}</button>` : ''}
+        ${!DONE_SET.includes(t.status) ? `<button class="icon" data-hold="${esc(t.id)}" title="${t.held ? 'Release' : 'Hold'}">${ic(t.held ? 'play' : 'pause')}</button>` : ''}
+        <button class="icon" data-inspect="${esc(t.id)}" title="Inspect">${ic('search')}</button>
+        <button class="icon danger" data-del="${esc(t.id)}" title="Delete">${ic('trash')}</button>
+      </div></td>
+    </tr>`).join('');
+  $('tasksEmpty').style.display = filtered.length ? 'none' : '';
+  document.querySelectorAll('tr.taskrow').forEach((tr) => { tr.onclick = () => openDrawer(tr.dataset.id); });
+  document.querySelectorAll('[data-inspect]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); openDrawer(b.dataset.inspect); }; });
+  document.querySelectorAll('[data-retry]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); act(b, () => api(`/api/tasks/${b.dataset.retry}/action`, { action: 'retry' }), { busy: '', ok: (r) => `Retried → ${r.result.status}` }).then(afterTaskChange); }; });
+  document.querySelectorAll('[data-hold]').forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); const t = tasks.find((x) => x.id === b.dataset.hold); act(b, () => api(`/api/tasks/${t.id}/action`, { action: t.held ? 'release' : 'hold' }), { busy: '', ok: t.held ? 'Task released' : 'Task on hold' }).then(afterTaskChange); };
+  });
+  document.querySelectorAll('[data-del]').forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); if (!confirm(`Delete ${b.dataset.del} and its report? This cannot be undone.`)) return; act(b, () => api('/api/task/delete', { id: b.dataset.del }), { busy: '', ok: 'Task deleted' }).then(() => { if (drawerTaskId === b.dataset.del) closeDrawer(); afterTaskChange(); }); };
+  });
+}
+function afterTaskChange() { refresh(); if (drawerTaskId) loadDrawerData(); }
+
+// ---- drawer ----
+function openDrawer(id) {
+  drawerTaskId = id; DETAIL = null; consoleLines = 0;
+  $('drawerPrompt').dataset.dirty = ''; $('promptDirty').textContent = '';
+  $('drawer').classList.add('open'); $('drawerOverlay').style.display = 'block';
+  $('consoleOut').textContent = '';
+  loadDrawerData(); startConsoleStream(id);
+}
+function closeDrawer() {
+  $('drawer').classList.remove('open'); $('drawerOverlay').style.display = 'none';
+  drawerTaskId = null;
+  if (drawerSSE) { drawerSSE.close(); drawerSSE = null; }
+}
+$('btnDrawerClose').onclick = closeDrawer;
+$('drawerOverlay').onclick = closeDrawer;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('epModal').classList.contains('show') || $('rtModal').classList.contains('show')) closeModals(); else if (drawerTaskId) closeDrawer(); } });
+document.querySelectorAll('.dtabs button').forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll('.dtabs button').forEach((x) => x.classList.remove('active'));
+    document.querySelectorAll('.dpanel').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active'); $('dpanel-' + b.dataset.dpanel).classList.add('active');
+  };
+});
+$('drawerPrompt').addEventListener('input', () => { $('drawerPrompt').dataset.dirty = '1'; $('promptDirty').textContent = '· unsaved changes'; });
+let drawerLoadTimer = null;
+function loadDrawerData() {
+  clearTimeout(drawerLoadTimer);
+  drawerLoadTimer = setTimeout(async () => {
+    if (!drawerTaskId) return;
+    try { DETAIL = (await api(`/api/tasks/${drawerTaskId}/detail`)).detail; renderDrawer(); }
+    catch (err) { toast('Task details: ' + err.message, 'err'); }
+  }, 120); // debounced — SSE bursts used to trigger a reload per event
+}
+function renderDrawer() {
+  if (!DETAIL) return;
+  const t = (STATE?.tasks || []).find((x) => x.id === DETAIL.id) || { status: DETAIL.status };
+  $('drawerTitle').textContent = `${DETAIL.id} — ${DETAIL.title}`;
+  $('drawerStatus').innerHTML = statusChip(t.status) + (DETAIL.held ? ' <span class="tag warn">held</span>' : '');
+  $('drawerMeta').textContent = `App: ${DETAIL.app}\nSource: ${DETAIL.source}\nFile: ${DETAIL.file}\nReport: ${DETAIL.reportFile || '(not yet)'}\nRetries: ${DETAIL.retries} · identical: ${DETAIL.consecutiveIdenticalErrors}\nLast error sig: ${DETAIL.lastErrorSignature || '—'}`;
+  const turns = DETAIL.turns || [];
+  const openIdx = new Set([...document.querySelectorAll('.acc-item.open')].map((x) => Number(x.dataset.turn)));
+  $('turnsList').innerHTML = turns.length ? turns.map((tr, i) => `
+    <div class="acc-item ${openIdx.has(i) || (!openIdx.size && i === turns.length - 1) ? 'open' : ''}" data-turn="${i}">
+      <div class="acc-head"><b>Turn ${tr.turn_number}</b> <span class="muted">${fmtTime(tr.timestamp)}${tr.duration_ms != null ? ' · ' + fmtDur(tr.duration_ms) : ''}</span>${tr.route ? `<span class="tag">${esc(tr.route.from)} → ${esc(tr.route.to)}</span>` : ''}<span class="role-chip role-${tr.agent_role}">${tr.agent_role}</span></div>
+      <div class="acc-body">
+        ${tr.prompt_sent ? `<div class="lbl">Prompt sent</div><pre class="preview">${esc(tr.prompt_sent.length > 2500 ? tr.prompt_sent.slice(0, 2500) + '\n…' : tr.prompt_sent)}</pre>` : ''}
+        ${tr.raw_response ? `<div class="lbl">Response</div><pre class="preview">${esc(tr.raw_response.length > 4000 ? tr.raw_response.slice(0, 4000) + '\n…' : tr.raw_response)}</pre>` : ''}
+        ${tr.git_diff_summary ? `<div class="lbl">Git diff</div><div class="muted">${esc(tr.git_diff_summary)}</div>` : ''}
+        ${!tr.prompt_sent && !tr.raw_response && !tr.git_diff_summary ? '<div class="muted">(no content recorded)</div>' : ''}
+      </div>
+    </div>`).join('') : '<div class="empty">No turns recorded yet.</div>';
+  document.querySelectorAll('.acc-head').forEach((h) => { h.onclick = () => h.parentElement.classList.toggle('open'); });
+  if (!busyControl($('drawerPrompt'))) $('drawerPrompt').value = DETAIL.body || ''; // never wipe the operator's edits
+  $('btnSavePrompt').disabled = DONE_SET.includes(t.status);
+  $('btnApproveDispatch').style.display = ((STATE?.dispatchGate || {}).taskId === DETAIL.id || t.status === 'FEEDBACK_PACKAGING') ? '' : 'none';
+  const acts = [];
+  if (t.status === 'AWAITING_APPROVAL') acts.push(`<button class="small primary" data-dact="approve">${ic('check')}Approve</button>`);
+  if (ATTENTION_SET.includes(t.status)) acts.push(`<button class="small" data-dact="retry">${ic('retry')}Retry</button>`);
+  if (!DONE_SET.includes(t.status)) acts.push(`<button class="small" data-dact="${DETAIL.held ? 'release' : 'hold'}">${DETAIL.held ? ic('play') + 'Release' : ic('pause') + 'Hold'}</button>`);
+  if (!DONE_SET.includes(t.status)) acts.push(`<button class="small danger" data-dact="cancel">${ic('x')}Cancel</button>`);
+  acts.push(`<button class="small danger" data-dact="delete">${ic('trash')}Delete</button>`);
+  $('drawerActions').innerHTML = acts.join('');
+  document.querySelectorAll('[data-dact]').forEach((b) => {
+    b.onclick = () => {
+      const a = b.dataset.dact;
+      if (a === 'delete' && !confirm(`Delete ${DETAIL.id} and its report?`)) return;
+      if (a === 'cancel' && !confirm(`Cancel ${DETAIL.id}?`)) return;
+      act(b, () => api(`/api/tasks/${DETAIL.id}/action`, { action: a }), { busy: '', ok: `Done: ${a}` }).then(() => { if (a === 'delete') closeDrawer(); afterTaskChange(); });
+    };
+  });
+  $('drawerHint').textContent = (STATE?.dispatchGate || {}).taskId === DETAIL.id ? 'Semi-auto gate: "Approve & dispatch" sends this packaged report to the architect.' : t.status === 'PAUSED_LOOP_GUARD' ? 'Loop guard: review the turns, edit the prompt if needed, then Retry.' : '';
+}
+function consoleAppend(line) {
+  const el = $('consoleOut');
+  el.textContent += (consoleLines++ ? '\n' : '') + line;
+  if (consoleLines > 500) { el.textContent = el.textContent.split('\n').slice(-400).join('\n'); consoleLines = 400; }
+  el.scrollTop = el.scrollHeight;
+}
+function fmtEventLine(ev) {
+  const ts = (ev.ts || '').slice(11, 19);
+  if (ev.type === 'turn') return `[${ts}] turn ${ev.data.turn_number} · ${ev.data.agent_role}${ev.data.duration_ms != null ? ' (' + fmtDur(ev.data.duration_ms) + ')' : ''}${ev.data.git_diff_summary ? ' · ' + ev.data.git_diff_summary : ''}`;
+  if (ev.type === 'alert') return `[${ts}] alert ${ev.data.type}: ${ev.data.message}`;
+  if (ev.type === 'transition') return `[${ts}] ⇄ ${ev.data.from} → ${ev.data.to} (${ev.data.source})`;
+  if (ev.type === 'watcher') return `[${ts}] watcher ${ev.data.message}`;
+  return `[${ts}] ${ev.type}`;
+}
+function startConsoleStream(id) {
+  if (drawerSSE) drawerSSE.close();
+  const es = new EventSource(`/api/tasks/${id}/logs`);
+  drawerSSE = es;
+  es.onmessage = (m) => {
+    try {
+      const p = JSON.parse(m.data);
+      if (p.type === 'snapshot') (p.events || []).forEach((ev) => consoleAppend(fmtEventLine(ev)));
+      else { consoleAppend(fmtEventLine(p)); if (p.taskId === drawerTaskId) loadDrawerData(); }
+    } catch { /* ignore */ }
+  };
+}
+$('btnSavePrompt').onclick = () => act($('btnSavePrompt'), async () => {
+  const r = await api(`/api/tasks/${drawerTaskId}/action`, { action: 'edit_prompt', prompt: $('drawerPrompt').value });
+  $('drawerPrompt').dataset.dirty = ''; $('promptDirty').textContent = '';
+  afterTaskChange(); return r;
+}, { busy: 'Saving…', ok: 'Prompt saved (HANDOFF.md + inbox updated)' });
+$('btnApproveDispatch').onclick = () => act($('btnApproveDispatch'), () => api('/api/relay/dispatch', { taskId: drawerTaskId }), { busy: 'Dispatching…', ok: (r) => r.result?.message || 'Dispatched ✓' }).then(afterTaskChange);
+
+// ---- other relay renders ----
+function renderArchitect() {
+  const cfg = STATE.config, st = STATE.state;
+  $('questionBanner').style.display = st.pendingQuestion ? 'block' : 'none';
+  if (st.pendingQuestion) $('questionText').textContent = st.pendingQuestion.question;
+  $('readyBanner').style.display = (st.readyReport && cfg.provider === 'manual') ? 'block' : 'none';
+  if (st.readyReport) $('readyTask').textContent = `${st.readyReport.taskId} (${st.readyReport.app})`;
+  $('manualBox').style.display = cfg.provider === 'manual' ? '' : 'none';
+  $('msgHint').textContent = cfg.provider === 'manual' ? 'Manual mode: the message is copied to your clipboard — paste it into the architect chat. Paste the reply back below.' : 'Auto mode: the message goes through your configured API; tasks in the reply are dispatched automatically.';
+  if (changed('conv', STATE.conversation)) {
+    $('convList').innerHTML = (STATE.conversation || []).length
+      ? STATE.conversation.map((m) => `<div class="bubble ${m.role}">${esc(m.text.length > 4000 ? m.text.slice(0, 4000) + '\n…' : m.text)}<small>${fmtTime(m.ts)}</small></div>`).join('')
+      : '<div class="empty">No conversation yet.</div>';
+  }
+}
+function renderApps() {
+  if (!changed('apps', STATE.apps)) return;
+  const apps = STATE.apps || [];
+  $('appsList').innerHTML = apps.length ? apps.map((a) => `
+    <div class="listitem"><div class="meta"><b>${esc(a.name)}</b><div class="url">${esc(a.path)}</div></div>
+      <div style="display:flex; gap:6px; flex:0 0 auto"><button class="small" data-rules="${esc(a.name)}" title="Write .cursorrules + .roorules with the .taskpilot protocol">Agent rules</button>
+      <button class="small danger" data-remove="${esc(a.name)}">Remove</button></div></div>`).join('') : '<div class="empty">No apps registered.</div>';
+  document.querySelectorAll('[data-remove]').forEach((b) => { b.onclick = () => { if (!confirm(`Remove app "${b.dataset.remove}"? (the folder itself is NOT deleted)`)) return; act(b, () => api('/api/app/remove', { name: b.dataset.remove }), { busy: '', ok: 'App removed' }).then(refresh); }; });
+  document.querySelectorAll('[data-rules]').forEach((b) => { b.onclick = () => act(b, () => api('/api/agent-rules', { name: b.dataset.rules }), { busy: 'Writing…', ok: (r) => 'Agent rules: ' + r.results.map((x) => x.file.split(/[\\/]/).pop() + ' ' + x.updated).join(', ') }); });
+}
+function renderSelects() {
+  const apps = STATE.apps || [];
+  const opts = apps.length ? apps.map((a) => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('') : '<option value="">(no apps — register one in Apps)</option>';
+  setSelectOptions($('taskApp'), opts);
+  setSelectOptions($('tabApp'), opts);
+  if (!$('taskApp').dataset.init && STATE.config.defaultApp) { $('taskApp').value = STATE.config.defaultApp; $('taskApp').dataset.init = '1'; }
+  // settings default-app: only filled by loadSettings (no more reset every 3s)
+  setSelectOptions($('setDefaultApp'), '<option value="">(none)</option>' + apps.map((a) => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join(''));
+}
+function renderOnboarding() {
+  const apps = STATE.apps || [], cfg = STATE.config;
+  const show = apps.length === 0 || (cfg.provider !== 'manual' && !STATE.keySet);
+  $('onboarding').style.display = show ? '' : 'none';
+  if (show) $('onboardSteps').innerHTML = `${apps.length ? 'Done' : '1.'} Register your project folder in <b>Apps</b> · ${cfg.provider === 'manual' || STATE.keySet ? 'Done' : '2.'} Provider and key in <b>Settings</b> (or stay manual) · 3. Create a task`;
+}
+function renderGates() {
+  const gate = STATE.dispatchGate;
+  $('gateBanner').style.display = gate ? 'block' : 'none';
+  if (gate) $('gateTask').textContent = `${gate.taskId} (${gate.app})`;
+  const paused = (STATE.tasks || []).filter((t) => t.status === 'PAUSED_HUMAN_INTERRUPT');
+  $('ghostBanner').style.display = paused.length ? 'block' : 'none';
+  if (paused.length) $('ghostTask').textContent = paused.map((t) => t.id).join(', ');
+}
+function renderGhost() {
+  const b = $('btnGhost');
+  b.innerHTML = ic('cursor') + `Ghost mode: ${GHOST.ghostMode ? 'on' : 'off'}`;
+  b.classList.toggle('primary', GHOST.ghostMode);
+  const cal = GHOST.calibration;
+  $('ghostCalInfo').innerHTML = cal
+    ? `Coder input calibrated in <b>${esc(cal.windowTitle || 'untitled window')}</b> @ ${cal.x},${cal.y}${/google chrome|edge|firefox/i.test(cal.windowTitle || '') ? ' — <span style="color:var(--warn)">this looks like a browser window, not the coding agent. Re-calibrate on the coder\'s input box.</span>' : ''}`
+    : 'Coder input not calibrated yet — press Calibrate coder, hover the coding agent\'s input box, then press F8.';
+}
+function render() {
+  if (!STATE) return;
+  renderRelayHeader(); renderOnboarding(); renderGates(); renderPipeline(); renderTasks(); renderArchitect(); renderApps(); renderSelects(); renderGhost();
+  if (drawerTaskId && DETAIL) renderDrawer();
+}
+async function refresh() {
+  try { STATE = await api('/api/state'); render(); } catch { /* status poll shows offline */ }
+  try { const s = await api('/api/ghost/status'); GHOST = { ghostMode: s.ghostMode, calibration: s.calibration }; renderGhost(); } catch { /* ignore */ }
+}
+
+$('cycleModeSel').onchange = () => { const el = $('cycleModeSel'); el.disabled = true; api('/api/settings', { cycleMode: el.value }).then(() => toast('Cycle mode: ' + el.value)).catch((e) => toast(e.message, 'err')).finally(() => { el.disabled = false; el.blur(); refresh(); }); };
+$('intervalSel').onchange = () => { const el = $('intervalSel'); el.disabled = true; api('/api/settings', { autoCycleIntervalSec: Number(el.value) }).then(() => toast(el.value === '0' ? 'Auto-cycle off' : `Auto-cycle every ${el.value}s`)).catch((e) => toast(e.message, 'err')).finally(() => { el.disabled = false; el.blur(); refresh(); }); };
+$('btnCycle').onclick = () => act($('btnCycle'), () => api('/api/cycle', {}), { busy: 'Running…', ok: (r) => r.result?.message || `Cycle: ${r.result?.action || r.result?.kind || 'done'}` }).then(afterTaskChange);
+$('btnGhost').onclick = () => act($('btnGhost'), () => api('/api/ghost/mode', { on: !GHOST.ghostMode }), { busy: '…', ok: (r) => r.ghostMode ? (r.driver?.up ? 'Ghost mode on' : 'Ghost mode on — but the desktop driver is not running') : 'Ghost mode off' }).then(refresh);
+$('btnGhostCal').onclick = () => act($('btnGhostCal'), () => api('/api/ghost/calibrate', {}), { busy: 'Arming…', ok: (r) => r.message }).then(pollStatus);
+$('btnGhostResume').onclick = () => { const t = (STATE?.tasks || []).find((x) => x.status === 'PAUSED_HUMAN_INTERRUPT'); if (t) act($('btnGhostResume'), () => api('/api/ghost/resume', { taskId: t.id }), { busy: 'Resuming…', ok: `${t.id} re-dispatched` }).then(afterTaskChange); };
+$('btnGateDispatch').onclick = () => { const g = STATE?.dispatchGate; if (g) act($('btnGateDispatch'), () => api('/api/relay/dispatch', { taskId: g.taskId }), { busy: 'Dispatching…', ok: (r) => r.result?.message || 'Dispatched ✓' }).then(afterTaskChange); };
+$('btnAddTask').onclick = () => act($('btnAddTask'), () => api('/api/task', { prompt: $('taskPrompt').value, app: $('taskApp').value, source: $('taskSource').value }), { busy: 'Creating…', ok: (r) => `Task created: ${r.task.id} → ${r.task.app}` }).then((r) => { if (r) { $('taskPrompt').value = ''; refresh(); } });
+$('btnAnswer').onclick = () => act($('btnAnswer'), () => api('/api/answer', { text: $('answerText').value }), { busy: 'Sending…', ok: (r) => r.result?.mode === 'manual' ? 'Answer copied — paste it into the architect chat' : 'Answer sent' }).then((r) => { if (r) { $('answerText').value = ''; refresh(); } });
+$('btnArchMsg').onclick = () => act($('btnArchMsg'), () => api('/api/architect-message', { text: $('archMsg').value }), { busy: 'Sending…', ok: (r) => r.result?.mode === 'manual' ? 'Copied — paste it into the architect chat' : 'Sent — reply processed' }).then((r) => { if (r) { $('archMsg').value = ''; refresh(); } });
+$('btnArchReply').onclick = () => act($('btnArchReply'), () => api('/api/architect-reply', { text: $('archReply').value }), { busy: 'Processing…', ok: (r) => { const x = r.result || {}; return x.type === 'question' ? 'Architect question recorded' : x.type === 'task' ? `New task: ${x.task.id} → ${x.task.app}` : 'Reply processed'; } }).then((r) => { if (r) { $('archReply').value = ''; refresh(); } });
+$('btnCopyReady').onclick = () => { const id = STATE?.state?.readyReport?.taskId; if (!id) return toast('No report ready', 'err'); act($('btnCopyReady'), () => api('/api/copy-report', { id }), { busy: 'Copying…', ok: 'Report copied to clipboard' }); };
+$('btnTabs').onclick = () => act($('btnTabs'), async () => {
+  const r = await api('/api/tabs');
+  $('tabsList').innerHTML = r.tabs.length ? r.tabs.map((t) => `<div class="listitem click" data-index="${t.index}"><div class="meta"><b>${esc(t.title)}</b><div class="url">${esc(t.url)}</div></div><span class="tag">#${t.index}</span></div>`).join('') : '<div class="empty">No tabs found — start the tab-reader browser: <code>node taskpilot.mjs browser start</code></div>';
+  document.querySelectorAll('#tabsList .listitem').forEach((el) => { el.onclick = () => readTabPreview(Number(el.dataset.index), el); });
+}, { busy: 'Loading…' });
+async function readTabPreview(index, el) {
+  document.querySelectorAll('#tabsList .listitem').forEach((x) => x.classList.toggle('selected', x === el));
+  $('tabPreviewCard').style.display = ''; $('tabPreviewTitle').textContent = 'Reading…'; $('tabPreview').textContent = '';
+  try {
+    const r = await api('/api/tab-read', { index });
+    selectedTab = index; $('tabPreviewTitle').textContent = r.tab.title;
+    $('tabPreview').textContent = ((r.tab.selection || '').trim() ? r.tab.selection : r.tab.text || '(empty)').slice(0, 6000);
+  } catch (err) { $('tabPreviewTitle').textContent = 'Could not read the tab'; toast(err.message, 'err'); }
+}
+$('btnTabTask').onclick = () => { if (selectedTab === null) return toast('Select a tab first', 'err'); act($('btnTabTask'), () => api('/api/tab-task', { index: selectedTab, app: $('tabApp').value, prompt: $('tabPrompt').value }), { busy: 'Creating…', ok: (r) => `Task created: ${r.task.id} → ${r.task.app}` }).then(refresh); };
+$('btnAddApp').onclick = () => act($('btnAddApp'), () => api('/api/app', { name: $('appName').value, path: $('appPath').value }), { busy: 'Registering…', ok: 'App registered — workspace folders created' }).then((r) => { if (r) { $('appName').value = ''; $('appPath').value = ''; refresh(); } });
+document.querySelectorAll('#filterTabs .ftab').forEach((b) => { b.onclick = () => { activeFilter = b.dataset.filter; lastRender.tasks = null; renderTasks(); }; });
+
+// ---- settings: provider presets ----
+// One click picks provider + base URL + env-variable name; models load automatically.
+const PRESETS = [
+  { id: 'manual', logo: ['M', '#3a3f4f'], name: 'Manual', desc: 'No API — paste replies yourself', provider: 'manual' },
+  { id: 'gemini', logo: ['G', '#3b73e8'], name: 'Google Gemini', desc: 'AI Studio or Vertex key', provider: 'gemini', base: '', env: 'GEMINI_API_KEY', keyUrl: 'https://aistudio.google.com/apikey', models: ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'] },
+  { id: 'openai', logo: ['AI', '#0f8f6f'], name: 'OpenAI', desc: 'ChatGPT models via API', provider: 'openai-compatible', base: 'https://api.openai.com/v1', env: 'OPENAI_API_KEY', keyUrl: 'https://platform.openai.com/api-keys', models: ['gpt-4o', 'gpt-4o-mini'] },
+  { id: 'anthropic', logo: ['A', '#c96a42'], name: 'Anthropic', desc: 'Claude models via API', provider: 'anthropic', base: '', env: 'ANTHROPIC_API_KEY', keyUrl: 'https://console.anthropic.com/settings/keys', models: [] },
+  { id: 'deepseek', logo: ['DS', '#4d6bfe'], name: 'DeepSeek', desc: 'Cheap & strong for code', provider: 'openai-compatible', base: 'https://api.deepseek.com/v1', env: 'DEEPSEEK_API_KEY', keyUrl: 'https://platform.deepseek.com/api_keys', models: ['deepseek-chat', 'deepseek-reasoner'] },
+  { id: 'groq', logo: ['Gq', '#e0533a'], name: 'Groq', desc: 'Very fast open models', provider: 'openai-compatible', base: 'https://api.groq.com/openai/v1', env: 'GROQ_API_KEY', keyUrl: 'https://console.groq.com/keys', models: [] },
+  { id: 'openrouter', logo: ['OR', '#5b6474'], name: 'OpenRouter', desc: 'One key, hundreds of models', provider: 'openai-compatible', base: 'https://openrouter.ai/api/v1', env: 'OPENROUTER_API_KEY', keyUrl: 'https://openrouter.ai/keys', models: [] },
+  { id: 'ollama', logo: ['Ol', '#2b2f3a'], name: 'Ollama (local)', desc: 'Free, on this PC — no key', provider: 'openai-compatible', base: 'http://127.0.0.1:11434/v1', env: 'OLLAMA_API_KEY', noKey: true, models: [] },
+  { id: 'custom', logo: ['{ }', '#3a3f4f'], name: 'Custom', desc: 'Any OpenAI-compatible URL', provider: 'openai-compatible', base: '', env: 'API_KEY', models: [] },
+];
+let curPreset = PRESETS[0];
+let userPickedAt = 0; // a provider click always wins over a slower settings load
+let modelsReqId = 0;
+function inferPreset(s) {
+  if (s.providerPreset && PRESETS.some((p) => p.id === s.providerPreset)) return PRESETS.find((p) => p.id === s.providerPreset);
+  if (s.provider === 'manual') return PRESETS[0];
+  if (s.provider === 'gemini') return PRESETS.find((p) => p.id === 'gemini');
+  if (s.provider === 'anthropic') return PRESETS.find((p) => p.id === 'anthropic');
+  const byBase = PRESETS.find((p) => p.base && s.baseUrl && s.baseUrl.replace(/\/$/, '') === p.base);
+  return byBase || PRESETS.find((p) => p.id === (s.baseUrl ? 'custom' : 'openai'));
+}
+function currentModel() { return $('modelSel').value === '__custom' ? $('setModel').value.trim() : $('modelSel').value; }
+function providerForm() {
+  return { provider: curPreset.provider, baseUrl: $('setBaseUrl').value.trim(), apiKeyEnv: $('setApiKeyEnv').value.trim(), apiKey: $('setApiKey').value.trim(), model: currentModel() };
+}
+function fillModels(list, { keep = null, live = false } = {}) {
+  const uniq = [...new Set(list.filter(Boolean))];
+  const want = keep === null ? currentModel() : keep;
+  if (want && want !== '__custom' && !uniq.includes(want)) uniq.unshift(want);
+  $('modelSel').innerHTML = (uniq.length ? uniq.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('') : '<option value="">(no models yet — add your key)</option>')
+    + '<option value="__custom">Other — type a model id…</option>';
+  if (want) $('modelSel').value = want;
+  $('setModel').style.display = $('modelSel').value === '__custom' ? '' : 'none';
+  $('modelsResult').textContent = live ? `${uniq.length} models available for this key` : (uniq.length ? 'Suggested models — the live list loads automatically once a key is available' : '');
+}
+$('modelSel').onchange = () => { $('setModel').style.display = $('modelSel').value === '__custom' ? '' : 'none'; if ($('modelSel').value === '__custom') $('setModel').focus(); };
+async function refreshKeyState() {
+  if (curPreset.provider === 'manual') return false;
+  try {
+    const r = await api('/api/provider/key-status', providerForm());
+    const typed = Boolean($('setApiKey').value.trim());
+    const ok = typed || r.keySet || curPreset.noKey || r.local;
+    $('keyState').className = 'tag ' + (ok ? 'ok' : 'bad');
+    $('keyState').textContent = typed ? 'Not saved yet' : (curPreset.noKey || r.local) ? 'No key needed' : r.keySet ? 'Key saved' : 'No key';
+    $('keyEnvNote').textContent = curPreset.noKey ? 'Local server — make sure Ollama is running.' : `Stored only in your local .env as ${r.keyEnvName} — sent only to this provider.`;
+    return ok;
+  } catch { return false; }
+}
+/** Load the live model list (auto on provider click / key paste). Keeps suggestions on failure. */
+async function loadModels({ quiet = false } = {}) {
+  if (curPreset.provider === 'manual') return;
+  const id = ++modelsReqId;
+  const btn = $('btnModels');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Loading…';
+  $('modelsResult').textContent = `Loading models from ${curPreset.name}…`;
+  try {
+    const r = await api('/api/provider/test', { ...providerForm(), model: '' });
+    if (id !== modelsReqId) return;
+    fillModels(r.models.length ? r.models : (curPreset.models || []), { live: r.models.length > 0 && r.verified !== false });
+    if (r.verified === false) {
+      $('modelsResult').textContent = 'This key type (Vertex express, AQ.…) cannot list models — these are the current Gemini models. Press Test to verify the key.';
+      $('settingsResult').innerHTML = '';
+    } else if (!quiet) $('settingsResult').innerHTML = '<div class="result-ok">Key works — pick a model, then test or save.</div>';
+    else $('settingsResult').innerHTML = '';
+  } catch (err) {
+    if (id !== modelsReqId) return;
+    fillModels(curPreset.models || []);
+    const msg = /no api key/i.test(err.message) ? 'Paste your API key to load the live model list.' : err.message;
+    $('settingsResult').innerHTML = `<div class="result-err">${esc(msg)}</div>`;
+  } finally {
+    if (id === modelsReqId) { btn.disabled = false; btn.innerHTML = ic('refresh') + 'Refresh list'; }
+  }
+}
+function selectPreset(p, { fromLoad = false, saved = null } = {}) {
+  curPreset = p;
+  modelsReqId++; // cancel any in-flight list for the previous provider
+  document.querySelectorAll('.preset').forEach((b) => b.classList.toggle('on', b.dataset.p === p.id));
+  $('provDetail').style.display = p.provider === 'manual' ? 'none' : '';
+  $('manualSaveRow').style.display = p.provider === 'manual' ? '' : 'none';
+  $('settingsResult').innerHTML = '';
+  if (!fromLoad) {
+    $('setBaseUrl').value = p.base || '';
+    $('setApiKeyEnv').value = p.env || '';
+    $('setApiKey').value = '';
+  }
+  $('keyLink').style.display = p.keyUrl ? '' : 'none';
+  if (p.keyUrl) $('keyLink').href = p.keyUrl;
+  $('setApiKey').placeholder = p.noKey ? 'not needed for a local server' : `paste your ${p.name} API key`;
+  if (p.provider === 'manual') return;
+  // 1) suggestions instantly, 2) live list as soon as a key is known
+  fillModels(p.models || [], { keep: fromLoad && saved ? (saved.model || '') : (p.models || [])[0] || '' });
+  refreshKeyState().then((ok) => {
+    if (ok) loadModels({ quiet: true });
+    else $('settingsResult').innerHTML = '<div class="muted" style="margin-top:8px">Paste your API key above — the model list loads automatically.</div>';
+  });
+}
+$('presetGrid').innerHTML = PRESETS.map((p) => `<button class="preset" data-p="${p.id}"><span class="logo" style="background:${p.logo[1]}">${esc(p.logo[0])}</span><span class="txt"><b>${p.name}</b><span class="d">${p.desc}</span></span></button>`).join('');
+document.querySelectorAll('.preset').forEach((b) => { b.onclick = () => { userPickedAt = Date.now(); selectPreset(PRESETS.find((p) => p.id === b.dataset.p)); }; });
+let keyTimer = null;
+$('setApiKey').addEventListener('input', () => {
+  clearTimeout(keyTimer);
+  keyTimer = setTimeout(() => refreshKeyState().then((ok) => { if (ok && $('setApiKey').value.trim().length > 15) loadModels({ quiet: false }); }), 600);
+});
+$('setBaseUrl').addEventListener('change', () => refreshKeyState().then((ok) => { if (ok) loadModels({ quiet: true }); }));
+
+async function loadSettings({ force = false } = {}) {
+  const startedAt = Date.now();
+  try {
+    SETTINGS = await api('/api/settings');
+    const userWins = !force && userPickedAt >= startedAt;
+    const s = SETTINGS.settings;
+    $('setApiKey').value = '';
+    $('setPoll').value = s.pollMinutes; $('setPort').value = s.port; $('setCdp').value = s.cdpPort;
+    $('setMaxRetries').value = s.maxRetries ?? 3; $('setMaxTurnsPerRun').value = s.maxTurnsPerRun ?? 8; $('setMaxTurns').value = s.maxTurnsPerChat ?? 8; $('setContextChars').value = s.contextMaxChars ?? 24000;
+    $('setRequireApproval').checked = Boolean(s.requireApproval); $('setAutoCopy').checked = Boolean(s.autoCopyTriggerPrompt); $('setDesktopNotify').checked = s.desktopNotify !== false;
+    $('setDefaultApp').value = s.defaultApp || '';
+    if (userWins) return; // keep the provider the user just clicked (and its fields)
+    $('setBaseUrl').value = s.baseUrl || ''; $('setApiKeyEnv').value = s.apiKeyEnv || '';
+    const p = inferPreset(s);
+    if (!s.apiKeyEnv && p.env) $('setApiKeyEnv').value = p.env;
+    selectPreset(p, { fromLoad: true, saved: s });
+  } catch (err) { toast('Settings: ' + err.message, 'err'); }
+}
+async function saveAll() {
+  return api('/api/settings', {
+    provider: curPreset.provider, providerPreset: curPreset.id, baseUrl: $('setBaseUrl').value,
+    model: curPreset.provider === 'manual' ? (SETTINGS?.settings?.model || '') : currentModel(),
+    apiKeyEnv: $('setApiKeyEnv').value, apiKey: $('setApiKey').value,
+    defaultApp: $('setDefaultApp').value, pollMinutes: Number($('setPoll').value), port: Number($('setPort').value), cdpPort: Number($('setCdp').value),
+    maxRetries: Number($('setMaxRetries').value), maxTurnsPerRun: Number($('setMaxTurnsPerRun').value), maxTurnsPerChat: Number($('setMaxTurns').value), contextMaxChars: Number($('setContextChars').value),
+    requireApproval: $('setRequireApproval').checked, autoCopyTriggerPrompt: $('setAutoCopy').checked, desktopNotify: $('setDesktopNotify').checked,
+  });
+}
+const saveProvider = (btn) => act(btn, async () => {
+  if (curPreset.provider !== 'manual' && !currentModel()) throw new Error('Pick a model first');
+  const r = await saveAll();
+  await loadSettings({ force: true }); refresh();
+  $('settingsResult').innerHTML = `<div class="result-ok">Saved — ${esc(curPreset.name)}${curPreset.provider !== 'manual' ? ' · ' + esc(r.settings.model) : ''}</div>`;
+  return r;
+}, { busy: 'Saving…', ok: 'Provider saved' });
+$('btnSaveProvider').onclick = () => saveProvider($('btnSaveProvider'));
+$('btnSaveManual').onclick = () => saveProvider($('btnSaveManual'));
+$('btnSaveSettings').onclick = () => act($('btnSaveSettings'), async () => {
+  const r = await saveAll();
+  $('generalResult').innerHTML = '<span class="result-ok" style="margin:0">Saved</span>';
+  setTimeout(() => { $('generalResult').innerHTML = ''; }, 3000);
+  refresh(); return r;
+}, { busy: 'Saving…', ok: 'Settings saved' });
+$('btnTest').onclick = () => act($('btnTest'), async () => {
+  const f = providerForm();
+  if (!f.model) throw new Error('Pick a model first');
+  $('settingsResult').innerHTML = `<div class="muted" style="margin-top:8px">Asking ${esc(f.model)} to reply “OK”…</div>`;
+  let r;
+  try { r = await api('/api/provider/test', f); }
+  catch (e) { $('settingsResult').innerHTML = `<div class="result-err">${esc(e.message)}</div>`; return; }
+  $('settingsResult').innerHTML = r.modelOk
+    ? `<div class="result-ok">Connected — ${esc(f.model)} answered “${esc(r.reply)}”. Save the provider to use it.</div>`
+    : /HTTP 40[13]/.test(r.modelError || '')
+      ? `<div class="result-err">The provider rejected this API key. Create a new key with “Get a key”, paste it above and test again.</div>`
+      : `<div class="result-err">Model “${esc(f.model)}” failed: ${esc(r.modelError)}</div>`;
+}, { busy: 'Testing…' });
+$('btnModels').onclick = () => loadModels();
+
+// ---- navigation (remembered per browser) ----
+function showPanel(name) {
+  if (PAGE[name]) { $('pageTitle').textContent = PAGE[name][0]; $('pageSub').textContent = PAGE[name][1]; }
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('active', x.dataset.panel === name));
+  document.querySelectorAll('section.panel').forEach((x) => x.classList.toggle('active', x.id === 'panel-' + name));
+  if (name === 'settings') loadSettings();
+  try { localStorage.setItem('tp-panel', name); } catch { /* ignore */ }
+}
+document.querySelectorAll('nav button').forEach((b) => { b.onclick = () => showPanel(b.dataset.panel); });
+try { const p = new URLSearchParams(location.search).get('panel') || localStorage.getItem('tp-panel'); if (p && $('panel-' + p)) showPanel(p); } catch { /* ignore */ }
+
+// ---- theme: System / Light / Dark (remembered per browser) ----
+const themeMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+function themePref() { const q = new URLSearchParams(location.search).get('theme'); if (q === 'light' || q === 'dark') return q; try { return localStorage.getItem('tp-theme') || 'system'; } catch { return 'system'; } }
+function applyTheme(pref, animate = false) {
+  const resolved = pref === 'system' ? (themeMQ && themeMQ.matches ? 'light' : 'dark') : pref;
+  const root = document.documentElement;
+  if (animate) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 300); }
+  root.setAttribute('data-theme', resolved);
+  document.querySelectorAll('#themeSeg button').forEach((b) => { const on = b.dataset.themePref === pref; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+}
+document.querySelectorAll('#themeSeg button').forEach((b) => {
+  b.onclick = () => { try { localStorage.setItem('tp-theme', b.dataset.themePref); } catch { /* private mode */ } applyTheme(b.dataset.themePref, true); };
+});
+themeMQ?.addEventListener?.('change', () => { if (themePref() === 'system') applyTheme('system', true); });
+applyTheme(themePref());
+
+// ---- boot + polling ----
+pollStatus(); loadBridge(); refresh();
+setInterval(pollStatus, 1500);
+setInterval(loadBridge, 1500);
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

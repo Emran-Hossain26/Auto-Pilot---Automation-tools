@@ -1,0 +1,5 @@
+# TaskPilot Stage 6 — Ghost Mode driver dependencies (Windows)
+# install:  pip install -r gui-agent/requirements.txt
+pynput
+pyautogui
+pyperclip

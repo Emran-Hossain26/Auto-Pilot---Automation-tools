@@ -1,0 +1,22 @@
+{
+  "name": "taskpilot",
+  "version": "2.0.0",
+  "description": "Local command bridge between any browser tab and any desktop app (Windows) — plus an Architect AI ↔ coding-agent relay. Zero npm dependencies.",
+  "author": "Md Emran Hossain <engremran.it@gmail.com>",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "win32"
+  ],
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node run-tests.mjs",
+    "doctor": "node taskpilot.mjs doctor",
+    "driver": "python gui-agent/ghost_driver.py",
+    "driver:install": "pip install -r gui-agent/requirements.txt"
+  }
+}
