@@ -1,5 +1,11 @@
 # TaskPilot
 
+[![MIT license](https://img.shields.io/badge/license-MIT-6a7bff)](LICENSE)
+![Windows](https://img.shields.io/badge/platform-Windows-0b7bc4)
+![Node 18+](https://img.shields.io/badge/node-18%2B-3ecf8e)
+![Zero dependencies](https://img.shields.io/badge/npm%20dependencies-0-3ecf8e)
+[![Opt-in installs](https://img.shields.io/endpoint?url=https%3A%2F%2Ftaskpilot-installs.emranhossain-it.workers.dev%2Fbadge)](https://taskpilot-installs.emranhossain-it.workers.dev/stats)
+
 **A local command bridge between any browser tab and any desktop app.** Send a prompt to Gemini, ChatGPT, Claude or AI Studio in your browser, have the answer typed into a desktop coding agent like ZCode or Cursor, and send its result back for review — automatically, in both directions, with no API keys required.
 
 ![TaskPilot dashboard — dark theme](docs/screenshots/bridge-dark.png)
@@ -92,7 +98,8 @@ Full step-by-step walkthrough (Bangla): [README-bn.md](README-bn.md).
 
 ## Privacy & support
 
-- **No telemetry.** TaskPilot never sends your data anywhere — it runs on `127.0.0.1` and only talks to the AI providers *you* configure.
+- **No tracking by default.** TaskPilot never sends your data anywhere — it runs on `127.0.0.1` and only talks to the AI providers *you* configure.
+- **Opt-in install count (off by default).** If you turn on *Settings → About & support → Share an anonymous install count*, TaskPilot sends exactly two things, once per version: a random ID created on your PC and the version number. No name, e-mail, IP address, settings, prompts or logs. Turning it off deletes the ID. The counter is a ~60-line [Cloudflare Worker](telemetry-worker/worker.js) you can read, and the [totals are public](https://taskpilot-installs.emranhossain-it.workers.dev/stats).
 - **Update check:** the dashboard reads the latest public release from GitHub (sends nothing about you). Turn it off in *Settings → About & support*.
 - **Found a bug or have an idea?** Use **Help & feedback** in the dashboard — it opens a pre-filled GitHub issue with redacted diagnostics that you review before submitting. Or open one directly: [Issues](https://github.com/Emran-Hossain26/Auto-Pilot---Automation-tools/issues/new/choose).
 

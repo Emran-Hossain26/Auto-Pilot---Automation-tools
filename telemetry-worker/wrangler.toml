@@ -1,0 +1,13 @@
+name = "taskpilot-installs"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# No request logging — the counter only needs the database.
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "taskpilot-installs"
+database_id = "13f44b82-8e31-4e7f-b41e-e46b4c1f3f09"

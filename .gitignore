@@ -22,3 +22,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# ---- Cloudflare Wrangler local state ----
+.wrangler/

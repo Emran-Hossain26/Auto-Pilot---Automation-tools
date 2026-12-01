@@ -25,7 +25,7 @@ import {
   sendCommand, cancelCommand, retryCommand, clearFinished, nextBrowserCommand, browserResult, driverResult,
   driverInterrupted, extensionStatus, loadBridge,
 } from './lib/bridge.js';
-import { appVersion, checkForUpdate, diagnostics, REPO_URL } from './lib/support.js';
+import { appVersion, checkForUpdate, diagnostics, REPO_URL, telemetryStatus, setTelemetry, sendInstallPing } from './lib/support.js';
 import { log } from './lib/log.js';
 
 function clamp(value, min, max, fallback) {
@@ -470,7 +470,17 @@ const server = http.createServer(async (req, res) => {
 
     // ---- Support: version, update check, diagnostics for bug reports ----
     if (p === '/api/about' && req.method === 'GET') {
-      sendJson(res, 200, { ok: true, version: appVersion(), repo: REPO_URL, node: process.version, platform: process.platform, updateCheck: loadConfig().updateCheck !== false });
+      sendJson(res, 200, { ok: true, version: appVersion(), repo: REPO_URL, node: process.version, platform: process.platform, updateCheck: loadConfig().updateCheck !== false, telemetry: telemetryStatus() });
+      return;
+    }
+
+    if (p === '/api/telemetry' && req.method === 'POST') {
+      // opt-in / opt-out of the anonymous install count (off by default)
+      const body = await readBody(req);
+      const status = setTelemetry(Boolean(body.on));
+      const ping = status.enabled ? await sendInstallPing() : null;
+      log(`Anonymous install count ${status.enabled ? 'enabled' : 'disabled (install id deleted)'}${ping ? ` — ping: ${ping.sent ? 'sent' : ping.reason}` : ''}`);
+      sendJson(res, 200, { ok: true, ...status, ping });
       return;
     }
 
@@ -767,6 +777,7 @@ server.listen(cfg.port, '127.0.0.1', () => {
   startWatcher(); // Stage 3: .taskpilot/STATUS.json handshake watcher across registered apps
   applyAutoCycle(); // Stage 4: auto-cycle timer (semi-auto / full-auto modes)
   startBridge();    // Command Bridge executor (browser ↔ desktop)
+  sendInstallPing().catch(() => {}); // no-op unless the user opted in to the anonymous install count
   log(`Dashboard running: http://127.0.0.1:${cfg.port}`);
   console.log(`\n✅ Dashboard running:  http://127.0.0.1:${cfg.port}\n   (stop: Ctrl+C)\n`);
 });

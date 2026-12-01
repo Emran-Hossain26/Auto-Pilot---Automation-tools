@@ -775,12 +775,16 @@
         <button class="small" id="aboutRepo"><svg class="i sm"><use href="#i-external"/></svg>GitHub</button>
       </div>
       <label class="check" style="margin-top:14px"><input type="checkbox" id="setUpdateCheck"> Check for updates automatically <span class="muted">— only reads the latest release from GitHub; nothing about you is sent</span></label>
+      <label class="check"><input type="checkbox" id="setTelemetry"> Share an anonymous install count <span class="muted" id="telemetryNote">— off by default, helps the author see how many people use TaskPilot</span></label>
+      <details style="margin:6px 0 0 24px"><summary>What is sent?</summary>
+        <div class="muted" style="margin-top:6px; line-height:1.6">Only two things, once per version: a <b>random ID</b> created on this PC (not linked to you) and the <b>version number</b>. No name, e-mail, IP address, settings, prompts, endpoints or logs. Turning it off deletes the ID from this PC. The totals are public: <a href="#" id="statsLink" target="_blank" rel="noopener">install stats</a>.</div>
+      </details>
       <div class="inline-actions">
         <button id="btnReport2"><svg class="i sm"><use href="#i-bug"/></svg>Report a problem</button>
         <button id="btnIdea2"><svg class="i sm"><use href="#i-bulb"/></svg>Suggest a feature</button>
         <button id="btnFeedback2"><svg class="i sm"><use href="#i-heart"/></svg>Share feedback</button>
       </div>
-      <div class="privacy-note"><svg class="i sm"><use href="#i-shield"/></svg><span><b>No telemetry.</b> TaskPilot never sends your data anywhere. Reports and feedback open on GitHub, where you review everything before submitting.</span></div>
+      <div class="privacy-note"><svg class="i sm"><use href="#i-shield"/></svg><span><b>No tracking by default.</b> TaskPilot never sends your data anywhere. The install count above is opt-in and anonymous; reports and feedback open on GitHub, where you review everything before submitting.</span></div>
     </div>
   </section>
 </main>
@@ -1824,6 +1828,21 @@ async function checkUpdates(force = false) {
   try { const u = await api('/api/update-check' + (force ? '?force=1' : '')); renderUpdate(u); return u; } catch { return null; }
 }
 $('aboutRepo').onclick = () => window.open(ABOUT.repo, '_blank', 'noopener');
+function renderTelemetry(t) {
+  if (!t) return;
+  $('setTelemetry').checked = Boolean(t.enabled);
+  $('setTelemetry').disabled = !t.endpoint && !t.enabled;
+  $('telemetryNote').textContent = t.endpoint ? '— off by default, helps the author see how many people use TaskPilot' : '— not available in this build yet';
+}
+$('setTelemetry').onchange = async () => {
+  const el = $('setTelemetry'); const on = el.checked; el.disabled = true;
+  try {
+    const r = await api('/api/telemetry', { on });
+    renderTelemetry(r);
+    toast(on ? (r.ping?.sent ? 'Thanks! Anonymous install counted.' : 'Turned on — will be counted next time TaskPilot can reach the counter') : 'Turned off — the anonymous ID was deleted', on ? 'ok' : 'info');
+  } catch (e) { el.checked = !on; toast(e.message, 'err'); }
+  finally { el.disabled = false; }
+};
 $('btnCheckUpdate').onclick = () => act($('btnCheckUpdate'), () => checkUpdates(true), { busy: 'Checking…', ok: (u) => !u ? 'Could not check' : u.updateAvailable ? 'Version ' + u.latest + ' is available' : u.ok ? (u.latest ? 'You are on the latest version' : 'No releases published yet') : u.error });
 (async () => {
   try {
@@ -1831,7 +1850,9 @@ $('btnCheckUpdate').onclick = () => act($('btnCheckUpdate'), () => checkUpdates(
     $('aboutVersion').textContent = 'v' + ABOUT.version;
     
     $('setUpdateCheck').checked = ABOUT.updateCheck !== false;
-    document.querySelector('.footer').innerHTML = 'TaskPilot v' + esc(ABOUT.version) + ' · runs locally on 127.0.0.1 · no telemetry · <a href="' + esc(ABOUT.repo) + '" target="_blank" rel="noopener">GitHub</a>';
+    renderTelemetry(ABOUT.telemetry);
+    if (ABOUT.telemetry?.statsUrl) $('statsLink').href = ABOUT.telemetry.statsUrl;
+    document.querySelector('.footer').innerHTML = 'TaskPilot v' + esc(ABOUT.version) + ' · runs locally on 127.0.0.1 · ' + (ABOUT.telemetry?.enabled ? 'anonymous install count on' : 'no tracking') + ' · <a href="' + esc(ABOUT.repo) + '" target="_blank" rel="noopener">GitHub</a>';
   } catch { /* offline */ }
   checkUpdates(false);
   setInterval(() => checkUpdates(false), 6 * 60 * 60 * 1000);
