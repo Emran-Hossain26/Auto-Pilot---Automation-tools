@@ -96,6 +96,10 @@ Full step-by-step walkthrough (Bangla): [README-bn.md](README-bn.md).
 - **Update check:** the dashboard reads the latest public release from GitHub (sends nothing about you). Turn it off in *Settings → About & support*.
 - **Found a bug or have an idea?** Use **Help & feedback** in the dashboard — it opens a pre-filled GitHub issue with redacted diagnostics that you review before submitting. Or open one directly: [Issues](https://github.com/Emran-Hossain26/Auto-Pilot---Automation-tools/issues/new/choose).
 
+## Contributing
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for setup, project layout and ground rules, and please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## License
 
 [MIT](LICENSE) — free to use, modify and share, including commercially. Keep the copyright notice.
