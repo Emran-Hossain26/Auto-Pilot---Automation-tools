@@ -1,0 +1,51 @@
+name: Report a problem
+description: Something broke or behaves unexpectedly
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Tip: the dashboard's **Help & feedback** button fills in most of this for you.
+        **This issue is public** — please remove anything private (API keys, personal names, private URLs) before submitting.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: "I sent a command to my ZCode endpoint, the mouse moved but nothing was typed…"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add a desktop endpoint for …
+        2. Calibrate Input …
+        3. Send …
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - Bridge — browser tab
+        - Bridge — desktop app
+        - Coding relay
+        - Dashboard / UI
+        - AI provider settings
+        - Browser extension
+        - Install / setup
+        - Other
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: TaskPilot version, Windows version, Node.js version (filled in automatically from the dashboard)
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Recent log lines
+      description: Optional. Already redacted by the dashboard — double-check before submitting.
+      render: text

@@ -25,6 +25,7 @@ import {
   sendCommand, cancelCommand, retryCommand, clearFinished, nextBrowserCommand, browserResult, driverResult,
   driverInterrupted, extensionStatus, loadBridge,
 } from './lib/bridge.js';
+import { appVersion, checkForUpdate, diagnostics, REPO_URL } from './lib/support.js';
 import { log } from './lib/log.js';
 
 function clamp(value, min, max, fallback) {
@@ -267,6 +268,7 @@ const server = http.createServer(async (req, res) => {
       if (body.requireApproval !== undefined) cfg.requireApproval = Boolean(body.requireApproval);
       if (body.autoCopyTriggerPrompt !== undefined) cfg.autoCopyTriggerPrompt = Boolean(body.autoCopyTriggerPrompt);
       if (body.desktopNotify !== undefined) cfg.desktopNotify = Boolean(body.desktopNotify);
+      if (body.updateCheck !== undefined) cfg.updateCheck = Boolean(body.updateCheck);
       if (typeof body.cycleMode === 'string') {
         if (!['manual', 'semi-auto', 'full-auto'].includes(body.cycleMode)) throw new Error('cycleMode must be: manual | semi-auto | full-auto');
         cfg.cycleMode = body.cycleMode;
@@ -463,6 +465,28 @@ const server = http.createServer(async (req, res) => {
       if (!text.trim()) throw new Error('Response text is empty');
       const result = await ingestBrowserResponse(text, { durationMs: body.duration_ms ?? null, via: body.via || 'bridge' });
       sendJson(res, 200, { ok: true, result });
+      return;
+    }
+
+    // ---- Support: version, update check, diagnostics for bug reports ----
+    if (p === '/api/about' && req.method === 'GET') {
+      sendJson(res, 200, { ok: true, version: appVersion(), repo: REPO_URL, node: process.version, platform: process.platform, updateCheck: loadConfig().updateCheck !== false });
+      return;
+    }
+
+    if (p === '/api/update-check' && req.method === 'GET') {
+      const force = url.searchParams.get('force') === '1';
+      if (!force && loadConfig().updateCheck === false) {
+        sendJson(res, 200, { ok: true, disabled: true, current: appVersion(), updateAvailable: false });
+        return;
+      }
+      sendJson(res, 200, await checkForUpdate({ force }));
+      return;
+    }
+
+    if (p === '/api/diagnostics' && req.method === 'GET') {
+      const [driver] = await Promise.all([ghostDriverHealth(700)]);
+      sendJson(res, 200, { ok: true, version: appVersion(), repo: REPO_URL, ...diagnostics({ cfg: loadConfig(), driver, extension: extensionStatus() }) });
       return;
     }
 

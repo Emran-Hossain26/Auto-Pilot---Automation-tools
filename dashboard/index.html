@@ -175,6 +175,18 @@
   .theme .sect { padding: 0; }
   .theme .seg { padding: 2px; border-radius: 8px; }
   .theme .seg button { height: 24px; width: 30px; padding: 0; border-radius: 6px; }
+  .update-pill { display: none; align-items: center; gap: 8px; margin: 0 4px; padding: 8px 10px; border-radius: 9px; font-size: 12.5px; color: var(--text); background: var(--accent-soft); border: 1px solid rgba(124,140,255,.35); text-decoration: none; }
+  .update-pill.show { display: flex; }
+  .update-pill:hover { text-decoration: none; border-color: var(--accent); }
+  .update-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); flex: 0 0 auto; }
+  .support-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 6px; }
+  .support-opts .preset { flex-direction: column; gap: 6px; }
+  .support-opts .preset .i { color: var(--accent); width: 18px; height: 18px; }
+  .privacy-note { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--muted); background: var(--item); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; margin-top: 12px; }
+  .privacy-note .i { color: var(--good); margin-top: 1px; }
+  .about-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .about-row .ver { font: 600 22px var(--font); letter-spacing: -.02em; }
+  @media (max-width: 560px) { .support-opts { grid-template-columns: 1fr; } }
   .main { min-width: 0; display: flex; flex-direction: column; }
   .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 18px 28px 14px; background: var(--topbar-bg); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); border-bottom: 1px solid var(--line); }
   .topbar h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
@@ -451,6 +463,12 @@
     <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><path d="M12 15V3"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
   </defs>
 </svg>
@@ -472,6 +490,7 @@
       <button data-panel="apps"><svg class="i"><use href="#i-folder"/></svg><span class="lbl-t">Apps</span></button>
       <button data-panel="settings"><svg class="i"><use href="#i-settings"/></svg><span class="lbl-t">Settings</span></button>
     </nav>
+    <a class="update-pill" id="updatePill" href="#" target="_blank" rel="noopener"><span class="dot"></span><span id="updatePillTxt">Update available</span></a>
     <div class="sys">
       <div class="sect">System</div>
       <span class="pill" id="pServer" title="Local TaskPilot server"><span class="dot"></span>Server</span>
@@ -496,6 +515,7 @@
       <div><h1 id="pageTitle">Bridge</h1><div class="sub" id="pageSub">Send commands between browser tabs and desktop apps</div></div>
       <span class="spacer"></span>
       <div class="hactions">
+        <button class="small ghost" id="btnHelp" title="Report a problem, suggest a feature or share feedback"><svg class="i sm"><use href="#i-help"/></svg>Help &amp; feedback</button>
         <button class="small" id="btnPause" title="Pause / resume every automatic action"><svg class="i sm"><use href="#i-pause"/></svg>Pause all</button>
         <button class="small danger" id="btnStop" title="Abort what the desktop driver is doing right now (same as Esc)"><svg class="i sm"><use href="#i-stop"/></svg>Stop driver</button>
       </div>
@@ -744,6 +764,24 @@
         <span id="generalResult"></span>
       </div>
     </div>
+
+    <div class="card">
+      <div class="card-h"><h3>About &amp; support</h3></div>
+      <div class="about-row">
+        <div><div class="muted">Installed version</div><div class="ver" id="aboutVersion">—</div></div>
+        <span class="tag" id="updateState">Not checked</span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="small" id="btnCheckUpdate"><svg class="i sm"><use href="#i-refresh"/></svg>Check for updates</button>
+        <button class="small" id="aboutRepo"><svg class="i sm"><use href="#i-external"/></svg>GitHub</button>
+      </div>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="setUpdateCheck"> Check for updates automatically <span class="muted">— only reads the latest release from GitHub; nothing about you is sent</span></label>
+      <div class="inline-actions">
+        <button id="btnReport2"><svg class="i sm"><use href="#i-bug"/></svg>Report a problem</button>
+        <button id="btnIdea2"><svg class="i sm"><use href="#i-bulb"/></svg>Suggest a feature</button>
+        <button id="btnFeedback2"><svg class="i sm"><use href="#i-heart"/></svg>Share feedback</button>
+      </div>
+      <div class="privacy-note"><svg class="i sm"><use href="#i-shield"/></svg><span><b>No telemetry.</b> TaskPilot never sends your data anywhere. Reports and feedback open on GitHub, where you review everything before submitting.</span></div>
+    </div>
   </section>
 </main>
     <div class="footer">TaskPilot 2.0 · runs locally on 127.0.0.1 · API keys stay in your local .env</div>
@@ -805,6 +843,32 @@
     <div class="inline-actions" style="justify-content:flex-end">
       <button class="ghost" id="btnRtCancel">Cancel</button>
       <button class="primary" id="btnRtSave">Save route</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HELP & FEEDBACK MODAL ================= -->
+<div class="modal-bg" id="supportModal">
+  <div class="modal" style="width:680px">
+    <h2>Help &amp; feedback</h2>
+    <p class="hint" style="margin:0 0 12px">Opens a pre-filled form on GitHub. Nothing is sent until you press <b>Submit</b> there (a free GitHub account is needed).</p>
+    <div class="support-opts" id="supportKind">
+      <button class="preset on" data-kind="bug"><svg class="i"><use href="#i-bug"/></svg><span class="txt"><b>Report a problem</b><span class="d">Something broke or behaves oddly</span></span></button>
+      <button class="preset" data-kind="feature"><svg class="i"><use href="#i-bulb"/></svg><span class="txt"><b>Suggest a feature</b><span class="d">An idea that would help you</span></span></button>
+      <button class="preset" data-kind="feedback"><svg class="i"><use href="#i-heart"/></svg><span class="txt"><b>Share feedback</b><span class="d">What works, what doesn't</span></span></button>
+    </div>
+    <label>Title</label>
+    <input id="supTitle" placeholder="Short summary">
+    <label id="supBodyLbl">What happened?</label>
+    <textarea id="supBody" style="min-height:90px" placeholder="What did you do, what did you expect, what happened instead?"></textarea>
+    <div id="supDiagWrap">
+      <label class="check"><input type="checkbox" id="supIncludeDiag" checked> Include diagnostics <span class="muted">— version, OS, recent log lines</span></label>
+      <div class="muted" style="margin:6px 0">Review before sending — the issue will be <b>public</b>. Keys, e-mails and your Windows user name are already removed; delete anything else you don't want to share.</div>
+      <textarea id="supDiag" style="min-height:150px; font: 12px/1.55 var(--mono)"></textarea>
+    </div>
+    <div class="inline-actions" style="justify-content:flex-end">
+      <button class="ghost" id="btnSupCancel">Cancel</button>
+      <button class="primary" id="btnSupOpen"><svg class="i sm"><use href="#i-external"/></svg>Continue on GitHub</button>
     </div>
   </div>
 </div>
@@ -1310,7 +1374,7 @@ function closeDrawer() {
 }
 $('btnDrawerClose').onclick = closeDrawer;
 $('drawerOverlay').onclick = closeDrawer;
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('epModal').classList.contains('show') || $('rtModal').classList.contains('show')) closeModals(); else if (drawerTaskId) closeDrawer(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('supportModal').classList.contains('show')) $('supportModal').classList.remove('show'); else if ($('epModal').classList.contains('show') || $('rtModal').classList.contains('show')) closeModals(); else if (drawerTaskId) closeDrawer(); } });
 document.querySelectorAll('.dtabs button').forEach((b) => {
   b.onclick = () => {
     document.querySelectorAll('.dtabs button').forEach((x) => x.classList.remove('active'));
@@ -1631,6 +1695,7 @@ async function saveAll() {
     defaultApp: $('setDefaultApp').value, pollMinutes: Number($('setPoll').value), port: Number($('setPort').value), cdpPort: Number($('setCdp').value),
     maxRetries: Number($('setMaxRetries').value), maxTurnsPerRun: Number($('setMaxTurnsPerRun').value), maxTurnsPerChat: Number($('setMaxTurns').value), contextMaxChars: Number($('setContextChars').value),
     requireApproval: $('setRequireApproval').checked, autoCopyTriggerPrompt: $('setAutoCopy').checked, desktopNotify: $('setDesktopNotify').checked,
+    updateCheck: $('setUpdateCheck').checked,
   });
 }
 const saveProvider = (btn) => act(btn, async () => {
@@ -1689,6 +1754,88 @@ document.querySelectorAll('#themeSeg button').forEach((b) => {
 });
 themeMQ?.addEventListener?.('change', () => { if (themePref() === 'system') applyTheme('system', true); });
 applyTheme(themePref());
+
+// ---- help & feedback, update check (no telemetry: everything is user-initiated or read-only) ----
+let ABOUT = { repo: 'https://github.com/Emran-Hossain26/Auto-Pilot---Automation-tools', version: '' };
+let supKind = 'bug';
+const SUP = {
+  bug: { template: 'bug_report.yml', bodyField: 'what-happened', label: 'What happened?', ph: 'What did you do, what did you expect, what happened instead?', diag: true, prefix: '[Bug] ' },
+  feature: { template: 'feature_request.yml', bodyField: 'idea', label: 'Your idea', ph: 'What should TaskPilot do, and what problem would it solve for you?', diag: false, prefix: '[Idea] ' },
+  feedback: { template: 'feedback.yml', bodyField: 'feedback', label: 'Your feedback', ph: 'What do you like, what is confusing, what would make it better?', diag: false, prefix: '[Feedback] ' },
+};
+function setSupKind(k) {
+  supKind = k;
+  document.querySelectorAll('#supportKind .preset').forEach((b) => b.classList.toggle('on', b.dataset.kind === k));
+  $('supBodyLbl').textContent = SUP[k].label;
+  $('supBody').placeholder = SUP[k].ph;
+  $('supDiagWrap').style.display = SUP[k].diag ? '' : 'none';
+}
+async function openSupport(kind = 'bug') {
+  setSupKind(kind);
+  $('supportModal').classList.add('show');
+  setTimeout(() => $('supTitle').focus(), 50);
+  $('supDiag').value = 'Collecting diagnostics…';
+  try {
+    const d = await api('/api/diagnostics');
+    $('supDiag').value = d.environment + '\n\n--- recent log ---\n' + d.logs;
+  } catch (e) { $('supDiag').value = 'Could not collect diagnostics: ' + e.message; }
+}
+document.querySelectorAll('#supportKind .preset').forEach((b) => { b.onclick = () => setSupKind(b.dataset.kind); });
+$('btnHelp').onclick = () => openSupport('bug');
+$('btnReport2').onclick = () => openSupport('bug');
+$('btnIdea2').onclick = () => openSupport('feature');
+$('btnFeedback2').onclick = () => openSupport('feedback');
+$('btnSupCancel').onclick = () => $('supportModal').classList.remove('show');
+$('supportModal').addEventListener('mousedown', (e) => { if (e.target === $('supportModal')) $('supportModal').classList.remove('show'); });
+$('btnSupOpen').onclick = () => {
+  const s = SUP[supKind];
+  const title = $('supTitle').value.trim();
+  const body = $('supBody').value.trim();
+  if (!title && !body) return toast('Add a title or a short description first', 'err');
+  const p = new URLSearchParams({ template: s.template, title: s.prefix + (title || body.split('\n')[0]).slice(0, 120) });
+  p.set(s.bodyField, body);
+  if (s.diag && $('supIncludeDiag').checked) {
+    const [env, logs = ''] = $('supDiag').value.split('\n\n--- recent log ---\n');
+    p.set('environment', env.trim());
+    p.set('logs', logs.trim());
+  }
+  let url = ABOUT.repo + '/issues/new?' + p.toString();
+  // browsers / GitHub reject very long URLs — trim the log, never the user's own words
+  while (url.length > 7500 && p.get('logs')) { p.set('logs', p.get('logs').split('\n').slice(5).join('\n')); url = ABOUT.repo + '/issues/new?' + p.toString(); }
+  window.open(url, '_blank', 'noopener');
+  $('supportModal').classList.remove('show');
+  toast('Opened on GitHub — review it there and press Submit', 'info');
+};
+
+function renderUpdate(u) {
+  const pill = $('updatePill');
+  if (u && u.updateAvailable) {
+    pill.classList.add('show'); pill.href = u.url; $('updatePillTxt').textContent = 'Update available · v' + u.latest;
+    $('updateState').className = 'tag info'; $('updateState').textContent = 'v' + u.latest + ' available';
+  } else {
+    pill.classList.remove('show');
+    if (!u) return;
+    $('updateState').className = 'tag ' + (u.disabled ? '' : u.ok ? 'ok' : 'bad');
+    $('updateState').textContent = u.disabled ? 'Auto-check off' : u.ok ? (u.latest ? 'Up to date' : 'No releases yet') : 'Check failed';
+    $('updateState').title = u.error || u.note || '';
+  }
+}
+async function checkUpdates(force = false) {
+  try { const u = await api('/api/update-check' + (force ? '?force=1' : '')); renderUpdate(u); return u; } catch { return null; }
+}
+$('aboutRepo').onclick = () => window.open(ABOUT.repo, '_blank', 'noopener');
+$('btnCheckUpdate').onclick = () => act($('btnCheckUpdate'), () => checkUpdates(true), { busy: 'Checking…', ok: (u) => !u ? 'Could not check' : u.updateAvailable ? 'Version ' + u.latest + ' is available' : u.ok ? (u.latest ? 'You are on the latest version' : 'No releases published yet') : u.error });
+(async () => {
+  try {
+    ABOUT = { ...ABOUT, ...(await api('/api/about')) };
+    $('aboutVersion').textContent = 'v' + ABOUT.version;
+    
+    $('setUpdateCheck').checked = ABOUT.updateCheck !== false;
+    document.querySelector('.footer').innerHTML = 'TaskPilot v' + esc(ABOUT.version) + ' · runs locally on 127.0.0.1 · no telemetry · <a href="' + esc(ABOUT.repo) + '" target="_blank" rel="noopener">GitHub</a>';
+  } catch { /* offline */ }
+  checkUpdates(false);
+  setInterval(() => checkUpdates(false), 6 * 60 * 60 * 1000);
+})();
 
 // ---- boot + polling ----
 pollStatus(); loadBridge(); refresh();

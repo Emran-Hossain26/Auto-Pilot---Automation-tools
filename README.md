@@ -90,6 +90,12 @@ Also: `node taskpilot.mjs send <endpoint> "text" [--wait] [--clipboard] [--forwa
 
 Full step-by-step walkthrough (Bangla): [README-bn.md](README-bn.md).
 
+## Privacy & support
+
+- **No telemetry.** TaskPilot never sends your data anywhere — it runs on `127.0.0.1` and only talks to the AI providers *you* configure.
+- **Update check:** the dashboard reads the latest public release from GitHub (sends nothing about you). Turn it off in *Settings → About & support*.
+- **Found a bug or have an idea?** Use **Help & feedback** in the dashboard — it opens a pre-filled GitHub issue with redacted diagnostics that you review before submitting. Or open one directly: [Issues](https://github.com/Emran-Hossain26/Auto-Pilot---Automation-tools/issues/new/choose).
+
 ## License
 
 [MIT](LICENSE) — free to use, modify and share, including commercially. Keep the copyright notice.

@@ -1,0 +1,27 @@
+name: Share feedback
+description: Tell us what works, what is confusing, or what you would change
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: What do you like, what is confusing, what would make it better?
+    validations:
+      required: true
+  - type: dropdown
+    id: rating
+    attributes:
+      label: How useful is TaskPilot for you so far?
+      options:
+        - "5 — I use it every day"
+        - "4 — Very useful"
+        - "3 — Useful sometimes"
+        - "2 — Not yet useful"
+        - "1 — Didn't work for me"
+  - type: input
+    id: use
+    attributes:
+      label: What do you mainly use it for?
+      placeholder: "e.g. Gemini plans → ZCode codes → Gemini reviews"

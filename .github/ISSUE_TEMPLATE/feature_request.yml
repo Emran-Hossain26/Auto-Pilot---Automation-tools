@@ -1,0 +1,21 @@
+name: Suggest a feature
+description: An idea that would make TaskPilot more useful
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should TaskPilot do, and what problem would it solve for you?
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: How would you use it?
+      placeholder: "Every morning I … so it would save me …"
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything you tried instead?

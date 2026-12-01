@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Step-by-step guide (English)
+    url: https://github.com/Emran-Hossain26/Auto-Pilot---Automation-tools/blob/main/GUIDE-EN.md
+    about: Setup, calibration, routes and troubleshooting
+  - name: ধাপে ধাপে গাইড (বাংলা)
+    url: https://github.com/Emran-Hossain26/Auto-Pilot---Automation-tools/blob/main/GUIDE-BN.md
+    about: সেটআপ, ক্যালিব্রেশন, রুট আর সমস্যা সমাধান
