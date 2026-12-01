@@ -110,3 +110,7 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for setup, 
 ## License
 
 [MIT](LICENSE) — free to use, modify and share, including commercially. Keep the copyright notice.
+
+---
+
+*Built with the help of AI tools: [Google AI Studio](https://aistudio.google.com) and [Claude](https://claude.ai) by Anthropic.*
